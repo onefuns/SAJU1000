@@ -249,6 +249,9 @@ function MatchDialog({ match, onClose }: { match: MatchProfile | null; onClose: 
 
 export function MatchList({ matches }: MatchListProps) {
   const [selectedMatch, setSelectedMatch] = useState<MatchProfile | null>(null);
+  const [showAllRomance, setShowAllRomance] = useState(false);
+  const [showAllOther, setShowAllOther] = useState(false);
+  const INITIAL_SHOW_COUNT = 3;
 
   // Handle both categorized and flat array formats
   const isCategorized = matches && !Array.isArray(matches) && 'romance' in matches;
@@ -256,6 +259,16 @@ export function MatchList({ matches }: MatchListProps) {
   const flatMatches = Array.isArray(matches) ? matches : [];
 
   if (categorizedMatches) {
+    const romanceToShow = showAllRomance 
+      ? categorizedMatches.romance 
+      : categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT);
+    const otherToShow = showAllOther 
+      ? categorizedMatches.other 
+      : categorizedMatches.other.slice(0, INITIAL_SHOW_COUNT);
+    
+    const hasMoreRomance = categorizedMatches.romance.length > INITIAL_SHOW_COUNT;
+    const hasMoreOther = categorizedMatches.other.length > INITIAL_SHOW_COUNT;
+
     return (
       <>
         {/* Romance/Marriage Section - Opposite Gender */}
@@ -263,12 +276,27 @@ export function MatchList({ matches }: MatchListProps) {
           <div className="mb-8">
             <h4 className="text-xl font-display text-pink-400 mb-4 flex items-center gap-2">
               <Heart className="w-5 h-5" /> 결혼/연애 궁합 (이성)
+              <span className="text-sm text-muted-foreground font-normal">
+                ({categorizedMatches.romance.length}명)
+              </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
-              {categorizedMatches.romance.map((match, index) => (
+              {romanceToShow.map((match, index) => (
                 <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
               ))}
             </div>
+            {hasMoreRomance && !showAllRomance && (
+              <div className="text-center mt-6">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowAllRomance(true)}
+                  className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10"
+                  data-testid="button-show-more-romance"
+                >
+                  더보기 ({categorizedMatches.romance.length - INITIAL_SHOW_COUNT}명 더)
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
@@ -277,18 +305,33 @@ export function MatchList({ matches }: MatchListProps) {
           <div>
             <h4 className="text-xl font-display text-green-400 mb-4 flex items-center gap-2">
               <Users className="w-5 h-5" /> 친구/일 궁합
+              <span className="text-sm text-muted-foreground font-normal">
+                ({categorizedMatches.other.length}명)
+              </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
-              {categorizedMatches.other.map((match, index) => (
+              {otherToShow.map((match, index) => (
                 <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
               ))}
             </div>
+            {hasMoreOther && !showAllOther && (
+              <div className="text-center mt-6">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowAllOther(true)}
+                  className="border-green-500/30 text-green-400 hover:bg-green-500/10"
+                  data-testid="button-show-more-other"
+                >
+                  더보기 ({categorizedMatches.other.length - INITIAL_SHOW_COUNT}명 더)
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
         {categorizedMatches.romance.length === 0 && categorizedMatches.other.length === 0 && (
           <div className="text-center text-muted-foreground py-8">
-            아직 매칭된 프로필이 없습니다.
+            아직 80% 이상 궁합이 맞는 프로필이 없습니다.
           </div>
         )}
 
