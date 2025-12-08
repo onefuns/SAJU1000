@@ -224,9 +224,6 @@ export function calculateSaju(
 
   // Hour pillar
   const hourBranchIdx = birthTimeToIndex[birthTime] ?? -1;
-  
-  // 자시(子時, 23:00-01:00)는 해당 일의 마지막 시간으로 계산
-  // (일부 학파에서는 다음 날로 보지만, 여기서는 해당 일로 계산)
 
   // Calculate Four Pillars
   const yearStemIdx = getYearStemIndex(year);
@@ -236,12 +233,27 @@ export function calculateSaju(
   const monthBranchIdx = getMonthBranchIndex(month, day);
   const monthStemIdx = getMonthStemIndex(yearStemIdx, monthBranchIdx);
   
-  // Day pillar
+  // Day pillar - 일주는 해당 날짜 그대로 사용
   const dayStemIdx = getDayStemIndex(year, month, day);
   const dayBranchIdx = getDayBranchIndex(year, month, day);
   
-  // Hour stem based on day stem
-  const hourStemIdx = hourBranchIdx >= 0 ? getHourStemIndex(dayStemIdx, hourBranchIdx) : -1;
+  // Hour stem calculation - 야자시(夜子時) 처리
+  // 자시(23:00-01:00)의 경우, 시간 천간은 다음 날 일간을 기준으로 계산
+  let hourStemIdx = -1;
+  if (hourBranchIdx >= 0) {
+    if (birthTime === "rat") {
+      // 야자시: 다음 날 일간을 기준으로 시간 천간 계산
+      const nextDay = new Date(year, month - 1, day + 1);
+      const nextDayStemIdx = getDayStemIndex(
+        nextDay.getFullYear(),
+        nextDay.getMonth() + 1,
+        nextDay.getDate()
+      );
+      hourStemIdx = getHourStemIndex(nextDayStemIdx, hourBranchIdx);
+    } else {
+      hourStemIdx = getHourStemIndex(dayStemIdx, hourBranchIdx);
+    }
+  }
 
   // Count elements from all pillars using simple counting method
   // Each heavenly stem and earthly branch main element counts as 1
