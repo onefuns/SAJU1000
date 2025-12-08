@@ -4,6 +4,8 @@ import { eq, ne, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   createProfile(profile: InsertProfile & {
+    zodiac: string;
+    age: number;
     wood: number;
     fire: number;
     earth: number;
@@ -23,6 +25,8 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async createProfile(profileData: InsertProfile & {
+    zodiac: string;
+    age: number;
     wood: number;
     fire: number;
     earth: number;

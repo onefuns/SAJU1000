@@ -11,6 +11,10 @@ export const profiles = pgTable("profiles", {
   calendarType: text("calendar_type").notNull(),
   gender: text("gender").notNull(),
   
+  // Derived from birthDate
+  zodiac: text("zodiac").notNull(),
+  age: integer("age").notNull(),
+  
   // Five Elements Distribution (0-100 each, sum to 100)
   wood: integer("wood").notNull(),
   fire: integer("fire").notNull(),
@@ -29,6 +33,8 @@ export const profiles = pgTable("profiles", {
 
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
+  zodiac: true,
+  age: true,
   wood: true,
   fire: true,
   earth: true,

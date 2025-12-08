@@ -30,12 +30,19 @@ export async function registerRoutes(
         validatedData.calendarType
       );
 
+      // Calculate zodiac and age from birthDate
+      const zodiacInfo = calculateZodiac(validatedData.birthDate);
+      const zodiac = zodiacInfo.korean;
+      const age = calculateAge(validatedData.birthDate);
+
       let profile;
 
       if (existingProfile) {
         // Update existing profile with recalculated saju data
         profile = await storage.updateProfile(existingProfile.id, {
           ...validatedData,
+          zodiac,
+          age,
           ...sajuAnalysis.elements,
           mainElement: sajuAnalysis.mainElement,
           weakness: sajuAnalysis.weakness,
@@ -47,6 +54,8 @@ export async function registerRoutes(
         // Create new profile
         profile = await storage.createProfile({
           ...validatedData,
+          zodiac,
+          age,
           ...sajuAnalysis.elements,
           mainElement: sajuAnalysis.mainElement,
           weakness: sajuAnalysis.weakness,
@@ -76,8 +85,9 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Profile not found" });
       }
 
-      const zodiac = calculateZodiac(profile.birthDate);
-      res.json({ ...profile, zodiac });
+      // zodiac and age are now stored in DB
+      const zodiacInfo = calculateZodiac(profile.birthDate);
+      res.json({ ...profile, zodiacInfo });
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });
@@ -141,7 +151,8 @@ export async function registerRoutes(
 
         const compatibility = calculateCompatibility(userSaju, profileSaju, relationType);
 
-        const zodiac = calculateZodiac(profile.birthDate);
+        // Use stored zodiac/age from DB, calculate zodiacInfo for full details
+        const zodiacInfo = calculateZodiac(profile.birthDate);
         
         return {
           id: profile.id,
@@ -149,8 +160,8 @@ export async function registerRoutes(
           gender: profile.gender,
           birthDate: profile.birthDate,
           birthTime: profile.birthTime,
-          age: calculateAge(profile.birthDate),
-          zodiac,
+          age: profile.age,
+          zodiac: zodiacInfo,
           compatibility,
           relationType,
           mainElement: profile.mainElement,
