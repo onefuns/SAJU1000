@@ -11,7 +11,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/result" component={Result} />
+      <Route path="/result/:id" component={Result} />
       <Route component={NotFound} />
     </Switch>
   );

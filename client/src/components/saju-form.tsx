@@ -45,20 +45,30 @@ export function SajuForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     
-    // Simulate calculation delay
-    setTimeout(() => {
-      // Pass data via query params or state (for mockup simplicity, we'll use URL params)
-      const params = new URLSearchParams({
-        name: values.name,
-        date: values.birthDate,
-        time: values.birthTime,
-        type: values.calendarType,
+    try {
+      const response = await fetch("/api/profiles", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
       });
-      setLocation(`/result?${params.toString()}`);
-    }, 2000);
+
+      if (!response.ok) {
+        throw new Error("Failed to create profile");
+      }
+
+      const profile = await response.json();
+      setLocation(`/result/${profile.id}`);
+    } catch (error) {
+      console.error("Error creating profile:", error);
+      alert("프로필 생성에 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -84,7 +94,7 @@ export function SajuForm() {
               <FormItem>
                 <FormLabel className="text-primary/80">이름 (Name)</FormLabel>
                 <FormControl>
-                  <Input placeholder="홍길동" {...field} className="bg-background/50 border-white/10 focus:border-primary/50" />
+                  <Input placeholder="홍길동" {...field} className="bg-background/50 border-white/10 focus:border-primary/50" data-testid="input-name" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -99,7 +109,7 @@ export function SajuForm() {
                 <FormItem>
                   <FormLabel className="text-primary/80">생년월일</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} className="bg-background/50 border-white/10 focus:border-primary/50" />
+                    <Input type="date" {...field} className="bg-background/50 border-white/10 focus:border-primary/50" data-testid="input-birthDate" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -114,7 +124,7 @@ export function SajuForm() {
                   <FormLabel className="text-primary/80">태어난 시간</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary/50">
+                      <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary/50" data-testid="select-birthTime">
                         <SelectValue placeholder="시간 선택" />
                       </SelectTrigger>
                     </FormControl>
@@ -154,15 +164,46 @@ export function SajuForm() {
                   >
                     <FormItem className="flex items-center space-x-2 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="solar" className="border-primary text-primary" />
+                        <RadioGroupItem value="solar" className="border-primary text-primary" data-testid="radio-solar" />
                       </FormControl>
                       <FormLabel className="font-normal cursor-pointer">양력 (Solar)</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-2 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="lunar" className="border-primary text-primary" />
+                        <RadioGroupItem value="lunar" className="border-primary text-primary" data-testid="radio-lunar" />
                       </FormControl>
                       <FormLabel className="font-normal cursor-pointer">음력 (Lunar)</FormLabel>
+                    </FormItem>
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="gender"
+            render={({ field }) => (
+              <FormItem className="space-y-3">
+                <FormLabel className="text-primary/80">성별</FormLabel>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex space-x-4"
+                  >
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="male" className="border-primary text-primary" data-testid="radio-male" />
+                      </FormControl>
+                      <FormLabel className="font-normal cursor-pointer">남자 (Male)</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="female" className="border-primary text-primary" data-testid="radio-female" />
+                      </FormControl>
+                      <FormLabel className="font-normal cursor-pointer">여자 (Female)</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>
@@ -175,6 +216,7 @@ export function SajuForm() {
             type="submit" 
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display text-lg py-6"
             disabled={isLoading}
+            data-testid="button-submit"
           >
             {isLoading ? (
               <>
