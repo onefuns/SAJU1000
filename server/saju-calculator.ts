@@ -134,9 +134,9 @@ function getYearBranchIndex(year: number): number {
 }
 
 // Solar terms (절기) for month branch calculation
-// Each entry: [month, day] represents the approximate start date of each solar term
-// These are approximate values for modern years
+// Sorted in calendar order (1월~12월)
 const solarTerms: { month: number; day: number; branchIndex: number }[] = [
+  { month: 1, day: 6, branchIndex: 1 },   // 소한(小寒) - 丑月 시작
   { month: 2, day: 4, branchIndex: 2 },   // 입춘(立春) - 寅月 시작
   { month: 3, day: 6, branchIndex: 3 },   // 경칩(驚蟄) - 卯月 시작
   { month: 4, day: 5, branchIndex: 4 },   // 청명(清明) - 辰月 시작
@@ -148,20 +148,19 @@ const solarTerms: { month: number; day: number; branchIndex: number }[] = [
   { month: 10, day: 9, branchIndex: 10 }, // 한로(寒露) - 戌月 시작
   { month: 11, day: 8, branchIndex: 11 }, // 입동(立冬) - 亥月 시작
   { month: 12, day: 7, branchIndex: 0 },  // 대설(大雪) - 子月 시작
-  { month: 1, day: 6, branchIndex: 1 },   // 소한(小寒) - 丑月 시작
 ];
 
 // Get month branch index based on solar terms (절기)
 function getMonthBranchIndex(month: number, day: number): number {
-  // Find which solar term period the date falls into
+  // Iterate backwards through the sorted terms to find which period the date falls into
   for (let i = solarTerms.length - 1; i >= 0; i--) {
     const term = solarTerms[i];
     if (month > term.month || (month === term.month && day >= term.day)) {
       return term.branchIndex;
     }
   }
-  // Before 소한 (early January) - still 丑月
-  return 1;
+  // Before 소한 (early January, 1월 1-5일) - still 子月 from previous month
+  return 0;
 }
 
 // Calculate the month stem index based on year stem and month branch
@@ -180,20 +179,23 @@ function getMonthStemIndex(yearStemIndex: number, monthBranchIndex: number): num
   return (baseMonthStem + monthOffset) % 10;
 }
 
-// Calculate the day stem index using a simplified algorithm
+// Calculate the day stem index using verified baseline
+// Reference: 1900-01-31 was 庚子 (stem=6, branch=0) according to万年历
+const BASE_DATE = new Date(1900, 0, 31);
+const BASE_STEM = 6;  // 庚
+const BASE_BRANCH = 0; // 子
+
 function getDayStemIndex(year: number, month: number, day: number): number {
-  const baseDate = new Date(1900, 0, 31); // Reference date: 1900-01-31 was 甲子 day
   const targetDate = new Date(year, month - 1, day);
-  const diffDays = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
-  return ((diffDays % 10) + 10) % 10;
+  const diffDays = Math.floor((targetDate.getTime() - BASE_DATE.getTime()) / (1000 * 60 * 60 * 24));
+  return ((diffDays + BASE_STEM) % 10 + 10) % 10;
 }
 
 // Calculate the day branch index
 function getDayBranchIndex(year: number, month: number, day: number): number {
-  const baseDate = new Date(1900, 0, 31);
   const targetDate = new Date(year, month - 1, day);
-  const diffDays = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
-  return ((diffDays % 12) + 12) % 12;
+  const diffDays = Math.floor((targetDate.getTime() - BASE_DATE.getTime()) / (1000 * 60 * 60 * 24));
+  return ((diffDays + BASE_BRANCH) % 12 + 12) % 12;
 }
 
 // Calculate the hour stem index based on day stem
@@ -248,59 +250,39 @@ export function calculateSaju(
   // Hour stem based on day stem
   const hourStemIdx = hourBranchIdx >= 0 ? getHourStemIndex(dayStemIdx, hourBranchIdx) : -1;
 
-  // Count elements from all pillars
+  // Count elements from all pillars using simple counting method
+  // Each heavenly stem and earthly branch main element counts as 1
   const elementCounts: Record<ElementType, number> = {
     Wood: 0, Fire: 0, Earth: 0, Metal: 0, Water: 0
   };
 
-  // Year pillar - heavenly stem + earthly branch hidden stems
-  elementCounts[heavenlyStems[yearStemIdx].element] += 15;
-  earthlyBranches[yearBranchIdx].hiddenStems.forEach(stem => {
-    elementCounts[stem.element] += stem.weight;
-  });
+  // Year pillar - heavenly stem + earthly branch main element
+  elementCounts[heavenlyStems[yearStemIdx].element] += 1;
+  elementCounts[earthlyBranches[yearBranchIdx].element] += 1;
 
-  // Month pillar - heavenly stem + earthly branch hidden stems
-  elementCounts[heavenlyStems[monthStemIdx].element] += 15;
-  earthlyBranches[monthBranchIdx].hiddenStems.forEach(stem => {
-    elementCounts[stem.element] += stem.weight;
-  });
+  // Month pillar - heavenly stem + earthly branch main element
+  elementCounts[heavenlyStems[monthStemIdx].element] += 1;
+  elementCounts[earthlyBranches[monthBranchIdx].element] += 1;
 
-  // Day pillar (most important - represents self)
-  elementCounts[heavenlyStems[dayStemIdx].element] += 20;
-  earthlyBranches[dayBranchIdx].hiddenStems.forEach(stem => {
-    elementCounts[stem.element] += stem.weight;
-  });
+  // Day pillar - heavenly stem + earthly branch main element
+  elementCounts[heavenlyStems[dayStemIdx].element] += 1;
+  elementCounts[earthlyBranches[dayBranchIdx].element] += 1;
 
-  // Hour pillar (if known)
+  // Hour pillar (if known) - heavenly stem + earthly branch main element
   if (hourStemIdx >= 0 && hourBranchIdx >= 0) {
-    elementCounts[heavenlyStems[hourStemIdx].element] += 10;
-    earthlyBranches[hourBranchIdx].hiddenStems.forEach(stem => {
-      elementCounts[stem.element] += stem.weight;
-    });
-  } else {
-    // Distribute evenly if unknown
-    elementCounts.Wood += 4;
-    elementCounts.Fire += 4;
-    elementCounts.Earth += 4;
-    elementCounts.Metal += 4;
-    elementCounts.Water += 4;
+    elementCounts[heavenlyStems[hourStemIdx].element] += 1;
+    elementCounts[earthlyBranches[hourBranchIdx].element] += 1;
   }
 
-  // Normalize to 100
-  const total = Object.values(elementCounts).reduce((a, b) => a + b, 0);
+  // Total count is 8 if hour is known, 6 if unknown
+  // Store raw counts directly (not normalized to 100)
   const elements: ElementDistribution = {
-    wood: Math.round((elementCounts.Wood / total) * 100),
-    fire: Math.round((elementCounts.Fire / total) * 100),
-    earth: Math.round((elementCounts.Earth / total) * 100),
-    metal: Math.round((elementCounts.Metal / total) * 100),
-    water: Math.round((elementCounts.Water / total) * 100),
+    wood: elementCounts.Wood,
+    fire: elementCounts.Fire,
+    earth: elementCounts.Earth,
+    metal: elementCounts.Metal,
+    water: elementCounts.Water,
   };
-
-  // Adjust for rounding
-  const sum = elements.wood + elements.fire + elements.earth + elements.metal + elements.water;
-  if (sum !== 100) {
-    elements.earth += (100 - sum);
-  }
 
   const elementTypes: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
   const elementValues = [elements.wood, elements.fire, elements.earth, elements.metal, elements.water];
@@ -381,7 +363,8 @@ function calculateElementSimilarity(e1: ElementDistribution, e2: ElementDistribu
                Math.abs(e1.water - e2.water);
   
   // Lower difference = higher similarity (0-1 scale)
-  return Math.max(0, 1 - (diff / 200));
+  // Max possible diff is 16 (all 8 elements in one vs other)
+  return Math.max(0, 1 - (diff / 16));
 }
 
 function calculateElementDifference(e1: ElementDistribution, e2: ElementDistribution): number {
@@ -392,7 +375,8 @@ function calculateElementDifference(e1: ElementDistribution, e2: ElementDistribu
                Math.abs(e1.water - e2.water);
   
   // Higher difference = better for romance (0-1 scale)
-  return Math.min(1, diff / 200);
+  // Max possible diff is 16 (all 8 elements in one vs other)
+  return Math.min(1, diff / 16);
 }
 
 // Element personality interpretations based on main element
