@@ -636,3 +636,214 @@ export function getLottoNumbers(mainElement: ElementType, birthDate: string, luc
   // Convert to sorted array
   return Array.from(numbers).sort((a, b) => a - b);
 }
+
+// Life fortune interpretations based on main element and element distribution
+const lifeFortuneMessages: Record<ElementType, {
+  career: string;
+  wealth: string;
+  health: string;
+  relationships: string;
+  advice: string;
+}> = {
+  Wood: {
+    career: "창의적인 분야나 새로운 사업을 시작하는 분야에서 두각을 나타낼 수 있습니다. 교육, 예술, 창업, 환경 관련 분야가 적합합니다. 초년에는 고생이 있을 수 있으나 중년 이후 크게 성장하는 운입니다.",
+    wealth: "한 번에 큰 재물보다는 꾸준히 성장하는 재운을 가지고 있습니다. 부동산이나 장기 투자가 유리하며, 새로운 사업에서 성공할 가능성이 높습니다. 35세 이후 재물운이 상승합니다.",
+    health: "간과 담낭 건강에 주의가 필요합니다. 스트레스 관리가 중요하며, 규칙적인 운동과 녹색 채소 섭취가 도움됩니다. 봄철에 기운이 가장 왕성해집니다.",
+    relationships: "처음에는 조심스럽지만 한번 마음을 열면 깊은 관계를 형성합니다. 사람을 키우고 성장시키는 능력이 있어 좋은 멘토가 될 수 있습니다.",
+    advice: "인내심을 가지고 꾸준히 성장하는 것이 인생의 열쇠입니다. 급하게 결과를 바라지 말고, 나무가 자라듯 천천히 뿌리를 내리세요."
+  },
+  Fire: {
+    career: "사람들 앞에 서는 일, 영업, 마케팅, 연예, 강연 등 표현력을 살리는 분야에서 성공합니다. 열정을 쏟을 수 있는 일이라면 어떤 분야에서든 빛을 발합니다. 젊은 나이에 두각을 나타내는 경우가 많습니다.",
+    wealth: "젊은 시절 재물운이 활발하며, 명예와 함께 재물이 따라옵니다. 주식이나 단기 투자보다는 사업 투자가 유리합니다. 돈을 벌기도 하지만 쓰기도 잘하니 관리가 필요합니다.",
+    health: "심장과 혈액순환에 주의가 필요합니다. 과로하기 쉬우니 충분한 휴식이 필수입니다. 여름에 기운이 왕성하나 열을 식히는 음식이 도움됩니다.",
+    relationships: "사교성이 뛰어나 많은 사람들과 교류하지만, 진정한 깊은 관계는 소수와 유지합니다. 따뜻한 마음으로 주변을 밝히는 역할을 합니다.",
+    advice: "열정을 지속 가능하게 관리하는 것이 중요합니다. 불꽃처럼 타오르다 꺼지지 않도록, 차분함과 인내심을 기르세요."
+  },
+  Earth: {
+    career: "안정적인 대기업, 공무원, 부동산, 건설, 농업 등 토대를 다지는 분야에서 성공합니다. 중년 이후 진가가 발휘되며, 조직에서 중요한 역할을 맡게 됩니다. 신뢰를 바탕으로 오래가는 커리어를 쌓습니다.",
+    wealth: "안정적인 재물운을 가지고 있습니다. 큰 부자보다는 꾸준히 축적하는 타입입니다. 부동산 투자가 특히 유리하며, 40대 이후 재물이 크게 불어납니다.",
+    health: "소화기관과 비장 건강에 주의가 필요합니다. 규칙적인 식사와 안정적인 생활 리듬이 중요합니다. 환절기에 건강 관리에 신경 쓰세요.",
+    relationships: "믿음직하고 안정적인 관계를 형성합니다. 가정을 중시하며, 오래된 친구들과의 관계를 소중히 여깁니다. 중재자 역할을 잘 수행합니다.",
+    advice: "변화를 두려워하지 마세요. 안정을 추구하되, 때로는 새로운 도전이 더 큰 안정을 가져옵니다."
+  },
+  Metal: {
+    career: "금융, 법률, 의료, IT, 정밀공학 등 전문성이 요구되는 분야에서 성공합니다. 원칙과 정의를 중시하며, 조직에서 중요한 결정권자가 되는 경우가 많습니다. 전문 분야에서 권위자가 됩니다.",
+    wealth: "계획적이고 체계적인 재테크로 재물을 모읍니다. 금융 투자에 재능이 있으며, 귀금속이나 고급 자산에 인연이 있습니다. 중년 이후 안정적인 재물을 축적합니다.",
+    health: "폐와 호흡기 건강에 주의가 필요합니다. 맑은 공기와 규칙적인 호흡 운동이 도움됩니다. 가을에 기운이 왕성해집니다.",
+    relationships: "원칙을 중시해 까다로워 보일 수 있으나, 진심으로 대하는 사람에게는 든든한 버팀목이 됩니다. 신뢰를 쌓는 데 시간이 걸리지만 한번 맺은 관계는 오래갑니다.",
+    advice: "유연함을 배우세요. 원칙도 중요하지만, 때로는 상황에 맞게 적응하는 것이 더 큰 성공을 가져옵니다."
+  },
+  Water: {
+    career: "연구, 학문, 예술, 상담, 무역 등 깊은 사고와 유연성이 필요한 분야에서 성공합니다. 여러 분야를 넘나들며 활동할 수 있으며, 해외와 인연이 깊습니다. 직관력을 살리는 일이 적합합니다.",
+    wealth: "물처럼 흘러들어오는 재물운이 있습니다. 한 곳에 고이기보다 여러 곳에서 수입이 생깁니다. 무역이나 해외 관련 사업에서 재물을 얻을 가능성이 높습니다.",
+    health: "신장과 방광 건강에 주의가 필요합니다. 충분한 수분 섭취와 하체 운동이 도움됩니다. 겨울에 기운이 왕성하나 몸을 따뜻하게 유지하세요.",
+    relationships: "깊은 공감 능력으로 사람들의 마음을 잘 읽습니다. 감정적인 연결을 중시하며, 진정한 친구를 찾는 데 시간이 걸릴 수 있습니다.",
+    advice: "생각만 하지 말고 행동으로 옮기세요. 물은 흘러야 깨끗해지듯, 당신도 움직여야 기회를 잡을 수 있습니다."
+  }
+};
+
+// Marriage fortune based on main element and gender
+const marriageFortuneMessages: Record<ElementType, {
+  male: {
+    timing: string;
+    spouse: string;
+    compatibility: string;
+    advice: string;
+  };
+  female: {
+    timing: string;
+    spouse: string;
+    compatibility: string;
+    advice: string;
+  };
+}> = {
+  Wood: {
+    male: {
+      timing: "일찍 결혼하기보다는 30대 초중반에 결혼하는 것이 좋습니다. 너무 이른 결혼은 서로 맞추기 어려울 수 있습니다.",
+      spouse: "당신을 이해하고 성장을 지지해주는 배우자와 인연이 깊습니다. 토(土) 또는 수(水)의 기운을 가진 배우자가 좋습니다.",
+      compatibility: "배우자와 함께 성장하는 관계를 형성합니다. 서로의 꿈을 응원하는 동반자적 관계가 이상적입니다.",
+      advice: "결혼 후에도 개인의 성장을 소홀히 하지 마세요. 함께 발전하는 부부가 되면 행복한 결혼 생활을 유지할 수 있습니다."
+    },
+    female: {
+      timing: "20대 후반에서 30대 초반 사이에 좋은 인연을 만날 가능성이 높습니다. 급하게 결정하기보다 충분히 알아가는 시간이 필요합니다.",
+      spouse: "창의적이고 진취적인 배우자와 인연이 깊습니다. 화(火) 또는 수(水)의 기운을 가진 배우자가 좋습니다.",
+      compatibility: "서로에게 영감을 주는 관계를 형성합니다. 함께 새로운 것을 시도하고 도전하는 부부가 됩니다.",
+      advice: "상대방의 고집을 이해하고 포용하는 마음이 필요합니다. 유연함을 가지면 더욱 행복한 결혼 생활을 할 수 있습니다."
+    }
+  },
+  Fire: {
+    male: {
+      timing: "열정적인 만남으로 빠르게 결혼까지 갈 수 있습니다. 하지만 충분한 연애 기간을 가지고 상대를 파악하는 것이 중요합니다.",
+      spouse: "당신의 열정을 받아주고 안정시켜줄 수 있는 배우자가 좋습니다. 토(土) 또는 금(金)의 기운을 가진 배우자가 어울립니다.",
+      compatibility: "함께 있으면 에너지가 넘치는 활기찬 부부가 됩니다. 다만 갈등도 불꽃처럼 일어날 수 있으니 서로 양보가 필요합니다.",
+      advice: "결혼 생활에서 인내심을 기르세요. 작은 다툼에 감정적으로 대응하지 말고, 차분하게 대화하는 습관을 들이세요."
+    },
+    female: {
+      timing: "20대 중후반에 좋은 인연을 만날 확률이 높습니다. 자신의 열정을 이해해주는 사람을 만나면 빠르게 결혼까지 이어집니다.",
+      spouse: "차분하고 안정적인 배우자가 당신의 불꽃을 지켜줍니다. 수(水) 또는 토(土)의 기운을 가진 배우자가 좋습니다.",
+      compatibility: "화려하고 활기찬 가정을 만듭니다. 사교성이 좋아 부부 함께 사회 활동을 즐기는 경우가 많습니다.",
+      advice: "배우자에게 지나친 기대를 하지 마세요. 상대방의 조용한 사랑 표현도 인정하고 감사하는 마음을 가지세요."
+    }
+  },
+  Earth: {
+    male: {
+      timing: "신중하게 배우자를 선택하여 30대에 안정적인 결혼을 합니다. 오래 사귄 사람과 결혼하는 경우가 많습니다.",
+      spouse: "성실하고 가정적인 배우자와 좋은 인연을 맺습니다. 금(金) 또는 화(火)의 기운을 가진 배우자가 어울립니다.",
+      compatibility: "안정적이고 신뢰할 수 있는 가정을 이룹니다. 물질적으로 풍요롭고 자녀 복이 있는 경우가 많습니다.",
+      advice: "가끔은 변화와 새로움을 추구해보세요. 너무 틀에 박힌 생활은 권태를 부를 수 있습니다."
+    },
+    female: {
+      timing: "20대 후반에서 30대 초반 사이에 결혼하면 좋습니다. 급하게 결정하지 않고 충분히 알아보고 결정하세요.",
+      spouse: "경제적으로 안정되고 책임감 있는 배우자와 인연이 깊습니다. 목(木) 또는 금(金)의 기운을 가진 배우자가 좋습니다.",
+      compatibility: "안정적인 가정의 중심이 됩니다. 자녀 교육에 관심이 많고, 화목한 가정을 만드는 데 재능이 있습니다.",
+      advice: "배우자에게 지나치게 맞추려 하지 마세요. 자신의 의견도 중요하니 적절히 표현하세요."
+    }
+  },
+  Metal: {
+    male: {
+      timing: "연애에 신중하여 결혼이 늦어질 수 있습니다. 30대 중반 이후 좋은 인연을 만나 안정적인 결혼을 할 가능성이 높습니다.",
+      spouse: "지적이고 대화가 통하는 배우자와 인연이 깊습니다. 수(水) 또는 목(木)의 기운을 가진 배우자가 어울립니다.",
+      compatibility: "원칙을 공유하는 조화로운 가정을 이룹니다. 서로에 대한 존중을 바탕으로 한 관계가 오래갑니다.",
+      advice: "완벽한 배우자를 찾으려 하지 마세요. 부족함도 사랑하는 마음이 행복한 결혼의 비결입니다."
+    },
+    female: {
+      timing: "이상이 높아 결혼이 늦어질 수 있습니다. 하지만 30대에 만나는 인연이 평생을 함께할 좋은 배우자일 가능성이 높습니다.",
+      spouse: "자신의 원칙을 존중해주면서도 따뜻함을 가진 배우자와 좋습니다. 화(火) 또는 수(水)의 기운을 가진 배우자가 어울립니다.",
+      compatibility: "서로를 존중하는 성숙한 부부 관계를 형성합니다. 갈등이 있어도 논리적으로 해결합니다.",
+      advice: "유연함을 가지세요. 모든 것이 원칙대로 되지 않아도 괜찮다는 마음의 여유가 필요합니다."
+    }
+  },
+  Water: {
+    male: {
+      timing: "감정에 따라 연애를 하므로 결혼 시기가 일정하지 않습니다. 좋은 인연을 만나면 빠르게 결정할 수 있습니다.",
+      spouse: "감정적으로 교류할 수 있는 감성적인 배우자와 인연이 깊습니다. 목(木) 또는 토(土)의 기운을 가진 배우자가 좋습니다.",
+      compatibility: "깊은 정서적 교감을 나누는 부부가 됩니다. 서로의 마음을 잘 이해하고 공감하는 관계입니다.",
+      advice: "우유부단함을 극복하세요. 결혼 결정을 할 때는 신중하되, 결정 후에는 믿음을 가지고 나아가세요."
+    },
+    female: {
+      timing: "직감으로 배우자를 선택하는 경향이 있습니다. 20대 후반에서 30대 초반에 좋은 인연을 만날 가능성이 높습니다.",
+      spouse: "안정감을 주면서도 깊은 대화가 가능한 배우자가 좋습니다. 토(土) 또는 금(金)의 기운을 가진 배우자가 어울립니다.",
+      compatibility: "감정적으로 풍요로운 가정을 이룹니다. 예술적인 감각이 있어 아름다운 가정 환경을 만듭니다.",
+      advice: "감정에만 의존하지 마세요. 현실적인 부분도 고려하여 배우자를 선택하면 더욱 안정적인 결혼 생활이 됩니다."
+    }
+  }
+};
+
+// Get life fortune interpretation
+export function getLifeFortune(mainElement: ElementType, elements: ElementDistribution): {
+  title: string;
+  career: string;
+  wealth: string;
+  health: string;
+  relationships: string;
+  advice: string;
+  luckyYears: string;
+} {
+  const fortune = lifeFortuneMessages[mainElement];
+  
+  // Calculate lucky years based on element distribution
+  const strongElements = Object.entries(elements)
+    .filter(([_, count]) => count >= 2)
+    .map(([element]) => element);
+  
+  let luckyYears = "";
+  if (strongElements.includes("wood")) {
+    luckyYears = "26-35세, 46-55세에 큰 발전이 예상됩니다.";
+  } else if (strongElements.includes("fire")) {
+    luckyYears = "20-35세에 기회가 많고, 50대 이후 안정됩니다.";
+  } else if (strongElements.includes("earth")) {
+    luckyYears = "35-50세에 전성기를 맞이하며, 중년 이후 안정적입니다.";
+  } else if (strongElements.includes("metal")) {
+    luckyYears = "30-45세에 성과가 두드러지며, 노년에 편안합니다.";
+  } else if (strongElements.includes("water")) {
+    luckyYears = "25-40세에 기회가 많고, 해외운이 좋습니다.";
+  } else {
+    luckyYears = "30대와 50대에 좋은 기운이 들어옵니다.";
+  }
+  
+  return {
+    title: "인생총운",
+    ...fortune,
+    luckyYears
+  };
+}
+
+// Get marriage fortune interpretation
+export function getMarriageFortune(mainElement: ElementType, gender: string, elements: ElementDistribution): {
+  title: string;
+  timing: string;
+  spouse: string;
+  compatibility: string;
+  advice: string;
+  marriageScore: number;
+} {
+  const genderKey = gender === "male" ? "male" : "female";
+  const fortune = marriageFortuneMessages[mainElement][genderKey];
+  
+  // Calculate marriage score based on element balance
+  const total = elements.wood + elements.fire + elements.earth + elements.metal + elements.water;
+  const balance = Math.min(
+    elements.wood, elements.fire, elements.earth, elements.metal, elements.water
+  );
+  
+  // More balanced = better marriage fortune (base 60, max 95)
+  let marriageScore = 60 + (balance * 7);
+  
+  // Water and Fire combination adds passion
+  if (elements.water >= 1 && elements.fire >= 1) {
+    marriageScore += 5;
+  }
+  
+  // Earth adds stability
+  if (elements.earth >= 2) {
+    marriageScore += 5;
+  }
+  
+  marriageScore = Math.min(95, Math.max(50, marriageScore));
+  
+  return {
+    title: "결혼수",
+    ...fortune,
+    marriageScore
+  };
+}
