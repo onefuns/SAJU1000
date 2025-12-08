@@ -122,7 +122,7 @@ export default function Result() {
                   <Calendar className="w-3 h-3" /> 띠 (Zodiac)
                 </div>
                 <div className="text-2xl font-bold text-primary" data-testid="text-zodiac">
-                  {profile.zodiac?.korean || "정보 없음"}
+                  {profile.zodiacInfo?.korean || profile.zodiac || "정보 없음"}
                 </div>
               </div>
               <div className="p-4 rounded-lg bg-card border border-white/5">
