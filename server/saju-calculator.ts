@@ -133,10 +133,51 @@ function getYearBranchIndex(year: number): number {
   return (year - 4) % 12;
 }
 
-// Calculate the month stem index based on year stem and lunar month
-function getMonthStemIndex(yearStemIndex: number, month: number): number {
-  const baseIndex = ((yearStemIndex % 5) * 2 + 2) % 10;
-  return (baseIndex + month - 1) % 10;
+// Solar terms (절기) for month branch calculation
+// Each entry: [month, day] represents the approximate start date of each solar term
+// These are approximate values for modern years
+const solarTerms: { month: number; day: number; branchIndex: number }[] = [
+  { month: 2, day: 4, branchIndex: 2 },   // 입춘(立春) - 寅月 시작
+  { month: 3, day: 6, branchIndex: 3 },   // 경칩(驚蟄) - 卯月 시작
+  { month: 4, day: 5, branchIndex: 4 },   // 청명(清明) - 辰月 시작
+  { month: 5, day: 6, branchIndex: 5 },   // 입하(立夏) - 巳月 시작
+  { month: 6, day: 6, branchIndex: 6 },   // 망종(芒種) - 午月 시작
+  { month: 7, day: 7, branchIndex: 7 },   // 소서(小暑) - 未月 시작
+  { month: 8, day: 8, branchIndex: 8 },   // 입추(立秋) - 申月 시작
+  { month: 9, day: 8, branchIndex: 9 },   // 백로(白露) - 酉月 시작
+  { month: 10, day: 9, branchIndex: 10 }, // 한로(寒露) - 戌月 시작
+  { month: 11, day: 8, branchIndex: 11 }, // 입동(立冬) - 亥月 시작
+  { month: 12, day: 7, branchIndex: 0 },  // 대설(大雪) - 子月 시작
+  { month: 1, day: 6, branchIndex: 1 },   // 소한(小寒) - 丑月 시작
+];
+
+// Get month branch index based on solar terms (절기)
+function getMonthBranchIndex(month: number, day: number): number {
+  // Find which solar term period the date falls into
+  for (let i = solarTerms.length - 1; i >= 0; i--) {
+    const term = solarTerms[i];
+    if (month > term.month || (month === term.month && day >= term.day)) {
+      return term.branchIndex;
+    }
+  }
+  // Before 소한 (early January) - still 丑月
+  return 1;
+}
+
+// Calculate the month stem index based on year stem and month branch
+function getMonthStemIndex(yearStemIndex: number, monthBranchIndex: number): number {
+  // 년간에 따른 월간 조견표
+  // 甲/己년: 丙寅월부터 시작 (index 2)
+  // 乙/庚년: 戊寅월부터 시작 (index 4)
+  // 丙/辛년: 庚寅월부터 시작 (index 6)
+  // 丁/壬년: 壬寅월부터 시작 (index 8)
+  // 戊/癸년: 甲寅월부터 시작 (index 0)
+  const yearStemGroup = yearStemIndex % 5;
+  const baseMonthStem = [2, 4, 6, 8, 0][yearStemGroup]; // 寅월의 천간
+  
+  // 월지가 寅(2)부터 시작, 寅월 기준으로 offset 계산
+  const monthOffset = (monthBranchIndex - 2 + 12) % 12;
+  return (baseMonthStem + monthOffset) % 10;
 }
 
 // Calculate the day stem index using a simplified algorithm
@@ -156,9 +197,16 @@ function getDayBranchIndex(year: number, month: number, day: number): number {
 }
 
 // Calculate the hour stem index based on day stem
+// 시간 천간 조견표 (일간별 자시 천간)
+// 甲/己일: 甲子시 (0)
+// 乙/庚일: 丙子시 (2)
+// 丙/辛일: 戊子시 (4)
+// 丁/壬일: 庚子시 (6)
+// 戊/癸일: 壬子시 (8)
 function getHourStemIndex(dayStemIndex: number, hourBranchIndex: number): number {
-  const baseIndex = ((dayStemIndex % 5) * 2) % 10;
-  return (baseIndex + hourBranchIndex) % 10;
+  const dayStemGroup = dayStemIndex % 5;
+  const baseHourStem = [0, 2, 4, 6, 8][dayStemGroup]; // 子시의 천간
+  return (baseHourStem + hourBranchIndex) % 10;
 }
 
 export function calculateSaju(
@@ -168,20 +216,36 @@ export function calculateSaju(
   calendarType: string
 ): SajuAnalysis {
   const date = new Date(birthDate);
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
+  let year = date.getFullYear();
+  let month = date.getMonth() + 1;
+  let day = date.getDate();
+
+  // Hour pillar first (need to check for 子時 which starts the next day)
+  const hourBranchIdx = birthTimeToIndex[birthTime] ?? -1;
+  
+  // 子時(자시, 23:00-01:00)는 다음 날의 첫 시간으로 취급
+  // 사주에서는 자시가 새로운 날의 시작
+  if (birthTime === "rat") {
+    // Advance to next day for saju calculation
+    const nextDay = new Date(year, month - 1, day + 1);
+    year = nextDay.getFullYear();
+    month = nextDay.getMonth() + 1;
+    day = nextDay.getDate();
+  }
 
   // Calculate Four Pillars
   const yearStemIdx = getYearStemIndex(year);
   const yearBranchIdx = getYearBranchIndex(year);
-  const monthStemIdx = getMonthStemIndex(yearStemIdx, month);
-  const monthBranchIdx = (month + 1) % 12; // Simplified month branch
+  
+  // Month branch based on solar terms (절기)
+  const monthBranchIdx = getMonthBranchIndex(month, day);
+  const monthStemIdx = getMonthStemIndex(yearStemIdx, monthBranchIdx);
+  
+  // Day pillar
   const dayStemIdx = getDayStemIndex(year, month, day);
   const dayBranchIdx = getDayBranchIndex(year, month, day);
   
-  // Hour pillar (if known)
-  const hourBranchIdx = birthTimeToIndex[birthTime] ?? -1;
+  // Hour stem based on day stem
   const hourStemIdx = hourBranchIdx >= 0 ? getHourStemIndex(dayStemIdx, hourBranchIdx) : -1;
 
   // Count elements from all pillars
