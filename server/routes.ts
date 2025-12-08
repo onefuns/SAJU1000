@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility, calculateZodiac } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, ElementType } from "./saju-calculator";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -63,7 +63,14 @@ export async function registerRoutes(
 
       // zodiac and age are now stored in DB
       const zodiacInfo = calculateZodiac(profile.birthDate);
-      res.json({ ...profile, zodiacInfo });
+      
+      // Get personality interpretation based on main element
+      const personality = getPersonalityInterpretation(profile.mainElement as ElementType);
+      
+      // Get today's fortune
+      const dailyFortune = getDailyFortune(profile.mainElement as ElementType, profile.birthDate);
+      
+      res.json({ ...profile, zodiacInfo, personality, dailyFortune });
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });

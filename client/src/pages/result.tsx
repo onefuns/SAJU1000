@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock } from "lucide-react";
 import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
@@ -156,6 +156,127 @@ export default function Result() {
             <ElementChart data={elementData} />
           </motion.div>
         </section>
+
+        {/* Personality Interpretation Section */}
+        {profile.personality && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-personality-title">사주 해석</h3>
+              <p className="text-muted-foreground">
+                당신의 타고난 성격과 운명을 읽어드립니다
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
+              <div className="text-center">
+                <h4 className="text-2xl font-serif text-primary mb-4" data-testid="text-element-title">
+                  {profile.personality.title}
+                </h4>
+                <p className="text-foreground/90 leading-relaxed" data-testid="text-personality-desc">
+                  {profile.personality.personality}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
+                  <div className="text-sm text-primary mb-2 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4" /> 강점
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-strengths">{profile.personality.strengths}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
+                  <div className="text-sm text-orange-400 mb-2 flex items-center gap-2">
+                    <Activity className="w-4 h-4" /> 도전
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-challenges">{profile.personality.challenges}</p>
+                </div>
+              </div>
+              
+              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-white/10">
+                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
+                  <Compass className="w-4 h-4" /> 조언
+                </div>
+                <p className="text-foreground/90" data-testid="text-advice">{profile.personality.advice}</p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* Daily Fortune Section */}
+        {profile.dailyFortune && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-daily-fortune-title">오늘의 운세</h3>
+              <p className="text-muted-foreground">
+                {new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
+              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-primary/20 to-accent/20 border border-white/10">
+                <p className="text-lg text-foreground/90" data-testid="text-overall-fortune">
+                  {profile.dailyFortune.overall}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
+                    <Heart className="w-4 h-4" /> 연애운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-love-fortune">{profile.dailyFortune.love}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
+                    <Briefcase className="w-4 h-4" /> 직장운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-career-fortune">{profile.dailyFortune.career}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                  <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
+                    <Activity className="w-4 h-4" /> 건강운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-health-fortune">{profile.dailyFortune.health}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                  <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
+                    <Coins className="w-4 h-4" /> 재물운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-wealth-fortune">{profile.dailyFortune.wealth}</p>
+                </div>
+              </div>
+              
+              <div className="flex justify-center gap-8 pt-4 border-t border-white/10">
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1 flex items-center gap-2 justify-center">
+                    <Star className="w-4 h-4" /> 행운의 숫자
+                  </div>
+                  <div className="text-3xl font-bold text-primary" data-testid="text-lucky-number">
+                    {profile.dailyFortune.luckyNumber}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1 flex items-center gap-2 justify-center">
+                    <Clock className="w-4 h-4" /> 행운의 시간
+                  </div>
+                  <div className="text-xl font-bold text-accent-foreground" data-testid="text-lucky-time">
+                    {profile.dailyFortune.luckyTime}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
 
         {/* Matches Section */}
         <section className="space-y-8">

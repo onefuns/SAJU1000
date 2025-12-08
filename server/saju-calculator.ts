@@ -205,3 +205,229 @@ function calculateElementDifference(e1: ElementDistribution, e2: ElementDistribu
   // Higher difference = better for romance (0-1 scale)
   return Math.min(1, diff / 200);
 }
+
+// Element personality interpretations based on main element
+const elementPersonalities: Record<ElementType, {
+  title: string;
+  personality: string;
+  strengths: string;
+  challenges: string;
+  advice: string;
+}> = {
+  Wood: {
+    title: "목(木) - 성장과 창조의 기운",
+    personality: "나무의 기운을 타고난 당신은 창의적이고 진취적인 성격을 가지고 있습니다. 새로운 것을 시작하는 것을 좋아하며, 성장과 발전을 추구합니다. 봄처럼 희망차고 긍정적인 에너지를 지니고 있어 주변 사람들에게 활력을 줍니다.",
+    strengths: "창의력, 리더십, 적응력, 인내심, 성장 마인드",
+    challenges: "때로는 고집이 세고, 타협을 어려워할 수 있습니다. 너무 빠른 확장을 추구하다 지칠 수 있습니다.",
+    advice: "물(水)의 기운을 보충하여 유연성을 기르고, 금(金)의 절제력을 배우면 더욱 균형잡힌 삶을 살 수 있습니다."
+  },
+  Fire: {
+    title: "화(火) - 열정과 빛의 기운",
+    personality: "불의 기운을 타고난 당신은 열정적이고 카리스마 넘치는 성격입니다. 사람들의 관심을 받는 것을 좋아하며, 뛰어난 표현력으로 주변을 밝게 만듭니다. 따뜻한 마음을 가져 사람들에게 사랑받습니다.",
+    strengths: "열정, 카리스마, 표현력, 따뜻함, 용기",
+    challenges: "감정 기복이 있을 수 있고, 성급한 결정을 내리기도 합니다. 인내심이 부족할 때가 있습니다.",
+    advice: "수(水)의 기운으로 차분함을 기르고, 토(土)의 안정감을 배우면 지속적인 성공을 이룰 수 있습니다."
+  },
+  Earth: {
+    title: "토(土) - 안정과 신뢰의 기운",
+    personality: "흙의 기운을 타고난 당신은 안정적이고 신뢰할 수 있는 성격입니다. 중심을 잡아주는 역할을 하며, 사람들 사이에서 조화를 이끌어냅니다. 성실하고 책임감이 강해 많은 이들이 의지합니다.",
+    strengths: "안정성, 신뢰성, 포용력, 성실함, 중재 능력",
+    challenges: "변화를 두려워할 수 있고, 고집이 셀 때가 있습니다. 너무 신중해서 기회를 놓칠 수 있습니다.",
+    advice: "목(木)의 성장 에너지를 받아들이고, 화(火)의 열정을 배우면 더 큰 발전을 이룰 수 있습니다."
+  },
+  Metal: {
+    title: "금(金) - 결단과 정의의 기운",
+    personality: "금의 기운을 타고난 당신은 명확하고 결단력 있는 성격입니다. 정의감이 강하고 원칙을 중시합니다. 날카로운 판단력으로 복잡한 상황에서도 올바른 결정을 내립니다.",
+    strengths: "결단력, 정의감, 논리력, 원칙주의, 집중력",
+    challenges: "완벽주의 성향으로 자신과 타인에게 엄격할 수 있습니다. 융통성이 부족할 때가 있습니다.",
+    advice: "화(火)의 따뜻함을 받아들이고, 수(水)의 유연함을 배우면 인간관계가 더욱 풍요로워집니다."
+  },
+  Water: {
+    title: "수(水) - 지혜와 유연의 기운",
+    personality: "물의 기운을 타고난 당신은 지혜롭고 유연한 성격입니다. 깊은 통찰력으로 상황을 파악하며, 어떤 환경에도 적응합니다. 감수성이 풍부하고 직관력이 뛰어납니다.",
+    strengths: "지혜, 유연성, 직관력, 적응력, 깊은 사고",
+    challenges: "우유부단할 때가 있고, 감정에 휩쓸리기 쉽습니다. 너무 많은 생각으로 행동이 늦어질 수 있습니다.",
+    advice: "토(土)의 안정감을 기르고, 목(木)의 추진력을 배우면 생각을 현실로 만들 수 있습니다."
+  }
+};
+
+// Get personality interpretation based on main element
+export function getPersonalityInterpretation(mainElement: ElementType): {
+  title: string;
+  personality: string;
+  strengths: string;
+  challenges: string;
+  advice: string;
+} {
+  return elementPersonalities[mainElement];
+}
+
+// Daily fortune messages categorized by element and fortune type
+const dailyFortuneMessages: Record<ElementType, {
+  love: string[];
+  career: string[];
+  health: string[];
+  wealth: string[];
+}> = {
+  Wood: {
+    love: [
+      "새로운 만남이 싹트는 시기입니다. 적극적으로 다가가보세요.",
+      "관계에서 성장의 기회가 찾아옵니다. 솔직한 대화를 나눠보세요.",
+      "봄바람처럼 설레는 감정이 찾아올 수 있습니다."
+    ],
+    career: [
+      "새로운 프로젝트를 시작하기 좋은 날입니다.",
+      "창의적인 아이디어가 빛을 발할 시기입니다.",
+      "성장의 기회가 찾아옵니다. 적극적으로 도전하세요."
+    ],
+    health: [
+      "야외 활동이 에너지 충전에 도움됩니다.",
+      "스트레칭으로 몸의 유연성을 기르세요.",
+      "녹색 채소를 섭취하면 기운이 살아납니다."
+    ],
+    wealth: [
+      "투자보다는 저축에 집중하는 것이 좋습니다.",
+      "새로운 수입원이 생길 기회를 주시하세요.",
+      "장기적인 재무 계획을 세우기 좋은 시기입니다."
+    ]
+  },
+  Fire: {
+    love: [
+      "뜨거운 감정이 솟아오르는 날입니다. 진심을 표현해보세요.",
+      "연인과 특별한 추억을 만들기 좋은 시기입니다.",
+      "열정적인 만남이 예상됩니다. 마음을 열어보세요."
+    ],
+    career: [
+      "리더십을 발휘할 기회가 찾아옵니다.",
+      "발표나 프레젠테이션에서 좋은 성과가 기대됩니다.",
+      "열정을 쏟은 일에서 인정받을 수 있습니다."
+    ],
+    health: [
+      "과도한 활동은 피하고 휴식을 취하세요.",
+      "명상으로 마음의 열기를 식혀보세요.",
+      "충분한 수분 섭취가 중요한 날입니다."
+    ],
+    wealth: [
+      "즉흥적인 소비를 자제하세요.",
+      "열정 프로젝트가 수익으로 이어질 수 있습니다.",
+      "신중한 재정 결정이 필요한 시기입니다."
+    ]
+  },
+  Earth: {
+    love: [
+      "안정적이고 편안한 관계가 유지됩니다.",
+      "신뢰를 바탕으로 한 깊은 대화가 필요합니다.",
+      "소소한 일상에서 행복을 발견하는 날입니다."
+    ],
+    career: [
+      "꾸준한 노력이 결실을 맺는 시기입니다.",
+      "팀원들과의 협력이 좋은 성과를 가져옵니다.",
+      "책임감 있는 업무 처리가 인정받습니다."
+    ],
+    health: [
+      "규칙적인 생활 리듬을 유지하세요.",
+      "소화기 건강에 신경 쓰는 것이 좋습니다.",
+      "안정적인 수면이 건강의 기반이 됩니다."
+    ],
+    wealth: [
+      "안정적인 투자가 좋은 결과를 가져옵니다.",
+      "저축을 늘리기 좋은 시기입니다.",
+      "부동산 관련 소식이 있을 수 있습니다."
+    ]
+  },
+  Metal: {
+    love: [
+      "명확한 의사소통이 관계를 더욱 단단하게 만듭니다.",
+      "원칙을 지키되 유연함도 필요한 시기입니다.",
+      "진실된 감정 표현이 상대방의 마음을 움직입니다."
+    ],
+    career: [
+      "정확한 판단력으로 좋은 결정을 내릴 수 있습니다.",
+      "세밀한 작업에서 뛰어난 성과가 기대됩니다.",
+      "논리적인 접근이 문제 해결의 열쇠입니다."
+    ],
+    health: [
+      "호흡기 건강에 주의를 기울이세요.",
+      "맑은 공기 속 산책이 도움이 됩니다.",
+      "규칙적인 운동으로 체력을 관리하세요."
+    ],
+    wealth: [
+      "신중한 재정 계획이 빛을 발합니다.",
+      "불필요한 지출을 정리하기 좋은 시기입니다.",
+      "귀금속 관련 투자를 고려해볼 수 있습니다."
+    ]
+  },
+  Water: {
+    love: [
+      "감정의 흐름에 따라 자연스럽게 다가가보세요.",
+      "직관을 믿으면 좋은 만남이 있을 수 있습니다.",
+      "깊은 대화로 서로를 더 이해하는 날입니다."
+    ],
+    career: [
+      "유연한 대처로 어려움을 극복할 수 있습니다.",
+      "창의적인 해결책이 떠오르는 시기입니다.",
+      "네트워킹에 좋은 기운이 흐릅니다."
+    ],
+    health: [
+      "충분한 수분 섭취로 몸의 균형을 맞추세요.",
+      "수영이나 온천이 건강에 도움됩니다.",
+      "명상으로 마음의 평화를 찾아보세요."
+    ],
+    wealth: [
+      "흐름을 읽는 투자가 좋은 결과를 가져옵니다.",
+      "여러 수입원을 다양화하는 것이 좋습니다.",
+      "유동 자산 관리에 신경 쓰세요."
+    ]
+  }
+};
+
+// Generate daily fortune based on main element and date
+export function getDailyFortune(mainElement: ElementType, birthDate: string): {
+  overall: string;
+  love: string;
+  career: string;
+  health: string;
+  wealth: string;
+  luckyNumber: number;
+  luckyTime: string;
+} {
+  const today = new Date();
+  const dateString = today.toISOString().split('T')[0];
+  
+  // Create a seed from birthDate and today's date for consistent but daily-changing fortune
+  const seed = simpleHash(birthDate + dateString + mainElement);
+  
+  const fortunes = dailyFortuneMessages[mainElement];
+  
+  const love = fortunes.love[seed % fortunes.love.length];
+  const career = fortunes.career[(seed >> 2) % fortunes.career.length];
+  const health = fortunes.health[(seed >> 4) % fortunes.health.length];
+  const wealth = fortunes.wealth[(seed >> 6) % fortunes.wealth.length];
+  
+  // Calculate lucky number (1-9)
+  const luckyNumber = (seed % 9) + 1;
+  
+  // Calculate lucky time
+  const luckyHour = (seed % 12) + 6; // 6AM to 5PM
+  const luckyTime = `${luckyHour}:00 ~ ${luckyHour + 2}:00`;
+  
+  // Generate overall fortune summary
+  const overallMessages = [
+    "오늘은 전반적으로 긍정적인 기운이 흐르는 날입니다.",
+    "새로운 기회가 찾아올 수 있으니 주의 깊게 살펴보세요.",
+    "차분하게 하루를 보내면 좋은 결과가 있을 것입니다.",
+    "주변 사람들과의 관계가 행운을 가져다 줄 수 있습니다.",
+    "내면의 목소리에 귀 기울이면 좋은 선택을 할 수 있습니다."
+  ];
+  const overall = overallMessages[(seed >> 8) % overallMessages.length];
+  
+  return {
+    overall,
+    love,
+    career,
+    health,
+    wealth,
+    luckyNumber,
+    luckyTime
+  };
+}
