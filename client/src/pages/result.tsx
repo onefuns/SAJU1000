@@ -324,6 +324,13 @@ export default function Result() {
                 <p className="text-foreground/80" data-testid="text-marriage-compatibility">{profile.marriageFortune.compatibility}</p>
               </div>
               
+              <div className="p-4 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
+                <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" /> 결혼 운이 좋은 해
+                </div>
+                <p className="text-foreground/90 font-medium" data-testid="text-lucky-marriage-years">{profile.marriageFortune.luckyMarriageYearsText}</p>
+              </div>
+              
               <div className="p-4 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-white/10">
                 <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
                   <Compass className="w-4 h-4" /> 결혼 조언

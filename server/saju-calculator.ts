@@ -809,13 +809,15 @@ export function getLifeFortune(mainElement: ElementType, elements: ElementDistri
 }
 
 // Get marriage fortune interpretation
-export function getMarriageFortune(mainElement: ElementType, gender: string, elements: ElementDistribution): {
+export function getMarriageFortune(mainElement: ElementType, gender: string, elements: ElementDistribution, birthDate: string): {
   title: string;
   timing: string;
   spouse: string;
   compatibility: string;
   advice: string;
   marriageScore: number;
+  luckyMarriageYears: number[];
+  luckyMarriageYearsText: string;
 } {
   const genderKey = gender === "male" ? "male" : "female";
   const fortune = marriageFortuneMessages[mainElement][genderKey];
@@ -841,9 +843,51 @@ export function getMarriageFortune(mainElement: ElementType, gender: string, ele
   
   marriageScore = Math.min(95, Math.max(50, marriageScore));
   
+  // Calculate lucky marriage years based on birth year and main element
+  const birthYear = new Date(birthDate).getFullYear();
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - birthYear;
+  
+  const luckyMarriageYears: number[] = [];
+  
+  // Element-based lucky year calculation using traditional cycles
+  // Each element has affinity with certain earthly branch years
+  const elementLuckyBranches: Record<ElementType, number[]> = {
+    Wood: [2, 3, 11, 0],    // 寅, 卯, 亥, 子 (Tiger, Rabbit, Pig, Rat)
+    Fire: [5, 6, 2, 3],     // 巳, 午, 寅, 卯 (Snake, Horse, Tiger, Rabbit)
+    Earth: [1, 4, 7, 10],   // 丑, 辰, 未, 戌 (Ox, Dragon, Sheep, Dog)
+    Metal: [8, 9, 1, 4],    // 申, 酉, 丑, 辰 (Monkey, Rooster, Ox, Dragon)
+    Water: [0, 11, 8, 9],   // 子, 亥, 申, 酉 (Rat, Pig, Monkey, Rooster)
+  };
+  
+  const luckyBranches = elementLuckyBranches[mainElement];
+  
+  // Find lucky years within a reasonable marriage age range
+  for (let year = currentYear; year <= currentYear + 10; year++) {
+    const yearBranch = (year - 4) % 12;
+    if (luckyBranches.includes(yearBranch)) {
+      luckyMarriageYears.push(year);
+      if (luckyMarriageYears.length >= 3) break;
+    }
+  }
+  
+  // Generate text description
+  let luckyMarriageYearsText = "";
+  if (luckyMarriageYears.length > 0) {
+    const yearsWithAge = luckyMarriageYears.map(y => {
+      const ageAtYear = y - birthYear + 1; // Korean age
+      return `${y}년(${ageAtYear}세)`;
+    });
+    luckyMarriageYearsText = `결혼 운이 좋은 해: ${yearsWithAge.join(", ")}`;
+  } else {
+    luckyMarriageYearsText = "가까운 시일 내에 좋은 인연이 올 수 있습니다.";
+  }
+  
   return {
     title: "결혼수",
     ...fortune,
-    marriageScore
+    marriageScore,
+    luckyMarriageYears,
+    luckyMarriageYearsText
   };
 }

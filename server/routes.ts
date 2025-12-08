@@ -82,7 +82,7 @@ export async function registerRoutes(
         water: profile.water,
       };
       const lifeFortune = getLifeFortune(profile.mainElement as ElementType, elements);
-      const marriageFortune = getMarriageFortune(profile.mainElement as ElementType, profile.gender, elements);
+      const marriageFortune = getMarriageFortune(profile.mainElement as ElementType, profile.gender, elements, profile.birthDate);
       
       res.json({ ...profile, zodiacInfo, personality, dailyFortune, lottoNumbers, lifeFortune, marriageFortune });
     } catch (error) {
