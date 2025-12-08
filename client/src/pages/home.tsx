@@ -15,10 +15,10 @@ export default function Home() {
       <div className="relative z-10 w-full flex flex-col items-center gap-8">
         <header className="text-center space-y-4 animate-in fade-in slide-in-from-top-10 duration-1000">
           <h1 className="text-5xl md:text-7xl font-display text-transparent bg-clip-text bg-gradient-to-b from-primary to-amber-700 drop-shadow-sm filter">
-            천 명
+            사주천
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/80 font-serif tracking-wide">
-            Cheon-Myeong: Heaven's Mandate
+            SajuCheon: 사주와 천명의 짝
           </p>
           <div className="w-24 h-1 bg-gradient-to-r from-transparent via-primary to-transparent mx-auto opacity-50" />
         </header>

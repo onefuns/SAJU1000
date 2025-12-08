@@ -493,18 +493,34 @@ export default function Result() {
               링크를 복사하여 카카오톡, 인스타그램, 문자 등으로 공유하세요
             </p>
             
-            <div className="pt-6 border-t border-white/10 mt-6">
-              <Button 
-                onClick={() => window.location.href = "/"}
-                className="gap-2 bg-primary hover:bg-primary/90"
-                data-testid="button-my-saju"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>나도 사주보기</span>
-              </Button>
-              <p className="text-xs text-muted-foreground mt-2">
-                나의 사주와 운세를 알아보세요
-              </p>
+            <div className="pt-6 border-t border-white/10 mt-6 space-y-4">
+              <div>
+                <Button 
+                  onClick={() => window.location.href = "/"}
+                  className="gap-2 bg-primary hover:bg-primary/90"
+                  data-testid="button-my-saju"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>나도 사주보기</span>
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  나의 사주와 운세를 알아보세요
+                </p>
+              </div>
+              <div>
+                <Button 
+                  onClick={() => window.open("https://mysoop.net", "_blank")}
+                  variant="outline"
+                  className="gap-2 border-pink-500/30 text-pink-400 hover:bg-pink-500/10"
+                  data-testid="button-anonymous-chat"
+                >
+                  <Heart className="w-4 h-4" />
+                  <span>사주천 익명채팅</span>
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  익명으로 대화를 나눠보세요
+                </p>
+              </div>
             </div>
           </div>
         </motion.section>
