@@ -120,10 +120,20 @@ export async function registerRoutes(
         return {
           id: profile.id,
           name: profile.name,
+          gender: profile.gender,
+          birthDate: profile.birthDate,
           age: calculateAge(profile.birthDate),
           compatibility,
           relationType,
           mainElement: profile.mainElement,
+          weakness: profile.weakness,
+          luckyColor: profile.luckyColor,
+          luckyDirection: profile.luckyDirection,
+          wood: profile.wood,
+          fire: profile.fire,
+          earth: profile.earth,
+          metal: profile.metal,
+          water: profile.water,
           description: generateMatchDescription(userSaju, profileSaju, relationType),
         };
       });
