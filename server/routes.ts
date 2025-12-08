@@ -89,6 +89,17 @@ export async function registerRoutes(
       // Get other profiles to match with
       const otherProfiles = await storage.getRecentProfiles(20, req.params.id);
 
+      // Deduplicate by name + birthDate + birthTime (keep the most recent entry)
+      const uniqueProfiles = otherProfiles.reduce((acc, profile) => {
+        const key = `${profile.name}-${profile.birthDate}-${profile.birthTime}`;
+        if (!acc.has(key)) {
+          acc.set(key, profile);
+        }
+        return acc;
+      }, new Map<string, typeof otherProfiles[0]>());
+      
+      const deduplicatedProfiles = Array.from(uniqueProfiles.values());
+
       // Calculate compatibility for each profile
       const userSaju = {
         elements: {
@@ -104,7 +115,7 @@ export async function registerRoutes(
         luckyDirection: userProfile.luckyDirection,
       };
 
-      const matches = otherProfiles.map(profile => {
+      const matches = deduplicatedProfiles.map(profile => {
         const profileSaju = {
           elements: {
             wood: profile.wood,
