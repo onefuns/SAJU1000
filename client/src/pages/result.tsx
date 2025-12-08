@@ -509,7 +509,7 @@ export default function Result() {
               </div>
               <div>
                 <Button 
-                  onClick={() => window.open("https://mysoop.net", "_blank")}
+                  onClick={() => window.open("http://mysoop.net", "_blank")}
                   variant="outline"
                   className="gap-2 border-pink-500/30 text-pink-400 hover:bg-pink-500/10"
                   data-testid="button-anonymous-chat"

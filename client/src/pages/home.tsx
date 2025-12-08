@@ -18,7 +18,7 @@ export default function Home() {
             사주천
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/80 font-serif tracking-wide">
-            SajuCheon: 사주와 천명의 짝
+            SajuCheon: 사주와 사주천의 짝
           </p>
           <div className="w-24 h-1 bg-gradient-to-r from-transparent via-primary to-transparent mx-auto opacity-50" />
         </header>
