@@ -180,10 +180,10 @@ function getMonthStemIndex(yearStemIndex: number, monthBranchIndex: number): num
 }
 
 // Calculate the day stem index using verified baseline
-// Reference: 1900-01-31 was 庚子 (stem=6, branch=0) according to万年历
+// Reference: 1900-01-31 was 甲辰 (stem=0, branch=4) - verified against 만세력
 const BASE_DATE = new Date(1900, 0, 31);
-const BASE_STEM = 6;  // 庚
-const BASE_BRANCH = 0; // 子
+const BASE_STEM = 0;  // 甲
+const BASE_BRANCH = 4; // 辰
 
 function getDayStemIndex(year: number, month: number, day: number): number {
   const targetDate = new Date(year, month - 1, day);
@@ -222,18 +222,11 @@ export function calculateSaju(
   let month = date.getMonth() + 1;
   let day = date.getDate();
 
-  // Hour pillar first (need to check for 子時 which starts the next day)
+  // Hour pillar
   const hourBranchIdx = birthTimeToIndex[birthTime] ?? -1;
   
-  // 子時(자시, 23:00-01:00)는 다음 날의 첫 시간으로 취급
-  // 사주에서는 자시가 새로운 날의 시작
-  if (birthTime === "rat") {
-    // Advance to next day for saju calculation
-    const nextDay = new Date(year, month - 1, day + 1);
-    year = nextDay.getFullYear();
-    month = nextDay.getMonth() + 1;
-    day = nextDay.getDate();
-  }
+  // 자시(子時, 23:00-01:00)는 해당 일의 마지막 시간으로 계산
+  // (일부 학파에서는 다음 날로 보지만, 여기서는 해당 일로 계산)
 
   // Calculate Four Pillars
   const yearStemIdx = getYearStemIndex(year);
