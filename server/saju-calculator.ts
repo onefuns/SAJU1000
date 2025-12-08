@@ -89,20 +89,21 @@ const heavenlyStems: { name: string; element: ElementType }[] = [
   { name: "癸", element: "Water" },  // 계
 ];
 
-// Earthly Branches (지지) and their elements
-const earthlyBranches: { name: string; element: ElementType }[] = [
-  { name: "子", element: "Water" },  // 자 (rat)
-  { name: "丑", element: "Earth" },  // 축 (ox)
-  { name: "寅", element: "Wood" },   // 인 (tiger)
-  { name: "卯", element: "Wood" },   // 묘 (rabbit)
-  { name: "辰", element: "Earth" },  // 진 (dragon)
-  { name: "巳", element: "Fire" },   // 사 (snake)
-  { name: "午", element: "Fire" },   // 오 (horse)
-  { name: "未", element: "Earth" },  // 미 (sheep)
-  { name: "申", element: "Metal" },  // 신 (monkey)
-  { name: "酉", element: "Metal" },  // 유 (rooster)
-  { name: "戌", element: "Earth" },  // 술 (dog)
-  { name: "亥", element: "Water" },  // 해 (pig)
+// Earthly Branches (지지) with hidden stems (지장간)
+// Each branch contains hidden stems that contribute to element distribution
+const earthlyBranches: { name: string; element: ElementType; hiddenStems: { element: ElementType; weight: number }[] }[] = [
+  { name: "子", element: "Water", hiddenStems: [{ element: "Water", weight: 10 }] },  // 자: 癸水
+  { name: "丑", element: "Earth", hiddenStems: [{ element: "Earth", weight: 5 }, { element: "Water", weight: 3 }, { element: "Metal", weight: 2 }] },  // 축: 己土, 癸水, 辛金
+  { name: "寅", element: "Wood", hiddenStems: [{ element: "Wood", weight: 5 }, { element: "Fire", weight: 3 }, { element: "Earth", weight: 2 }] },   // 인: 甲木, 丙火, 戊土
+  { name: "卯", element: "Wood", hiddenStems: [{ element: "Wood", weight: 10 }] },   // 묘: 乙木
+  { name: "辰", element: "Earth", hiddenStems: [{ element: "Earth", weight: 5 }, { element: "Wood", weight: 3 }, { element: "Water", weight: 2 }] },  // 진: 戊土, 乙木, 癸水
+  { name: "巳", element: "Fire", hiddenStems: [{ element: "Fire", weight: 5 }, { element: "Earth", weight: 3 }, { element: "Metal", weight: 2 }] },   // 사: 丙火, 戊土, 庚金
+  { name: "午", element: "Fire", hiddenStems: [{ element: "Fire", weight: 7 }, { element: "Earth", weight: 3 }] },   // 오: 丁火, 己土
+  { name: "未", element: "Earth", hiddenStems: [{ element: "Earth", weight: 5 }, { element: "Fire", weight: 3 }, { element: "Wood", weight: 2 }] },  // 미: 己土, 丁火, 乙木
+  { name: "申", element: "Metal", hiddenStems: [{ element: "Metal", weight: 5 }, { element: "Water", weight: 3 }, { element: "Earth", weight: 2 }] },  // 신: 庚金, 壬水, 戊土
+  { name: "酉", element: "Metal", hiddenStems: [{ element: "Metal", weight: 10 }] },  // 유: 辛金
+  { name: "戌", element: "Earth", hiddenStems: [{ element: "Earth", weight: 5 }, { element: "Metal", weight: 3 }, { element: "Fire", weight: 2 }] },  // 술: 戊土, 辛金, 丁火
+  { name: "亥", element: "Water", hiddenStems: [{ element: "Water", weight: 7 }, { element: "Wood", weight: 3 }] },  // 해: 壬水, 甲木
 ];
 
 // Map birth time to earthly branch index
@@ -188,22 +189,30 @@ export function calculateSaju(
     Wood: 0, Fire: 0, Earth: 0, Metal: 0, Water: 0
   };
 
-  // Year pillar
+  // Year pillar - heavenly stem + earthly branch hidden stems
   elementCounts[heavenlyStems[yearStemIdx].element] += 15;
-  elementCounts[earthlyBranches[yearBranchIdx].element] += 10;
+  earthlyBranches[yearBranchIdx].hiddenStems.forEach(stem => {
+    elementCounts[stem.element] += stem.weight;
+  });
 
-  // Month pillar
+  // Month pillar - heavenly stem + earthly branch hidden stems
   elementCounts[heavenlyStems[monthStemIdx].element] += 15;
-  elementCounts[earthlyBranches[monthBranchIdx].element] += 10;
+  earthlyBranches[monthBranchIdx].hiddenStems.forEach(stem => {
+    elementCounts[stem.element] += stem.weight;
+  });
 
   // Day pillar (most important - represents self)
   elementCounts[heavenlyStems[dayStemIdx].element] += 20;
-  elementCounts[earthlyBranches[dayBranchIdx].element] += 10;
+  earthlyBranches[dayBranchIdx].hiddenStems.forEach(stem => {
+    elementCounts[stem.element] += stem.weight;
+  });
 
   // Hour pillar (if known)
   if (hourStemIdx >= 0 && hourBranchIdx >= 0) {
     elementCounts[heavenlyStems[hourStemIdx].element] += 10;
-    elementCounts[earthlyBranches[hourBranchIdx].element] += 10;
+    earthlyBranches[hourBranchIdx].hiddenStems.forEach(stem => {
+      elementCounts[stem.element] += stem.weight;
+    });
   } else {
     // Distribute evenly if unknown
     elementCounts.Wood += 4;
