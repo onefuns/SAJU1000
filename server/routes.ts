@@ -148,6 +148,7 @@ export async function registerRoutes(
           name: profile.name,
           gender: profile.gender,
           birthDate: profile.birthDate,
+          birthTime: profile.birthTime,
           age: calculateAge(profile.birthDate),
           zodiac,
           compatibility,

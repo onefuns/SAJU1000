@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Heart, Briefcase, Users, Star, User, Compass, Sparkles, Calendar } from "lucide-react";
+import { Heart, Briefcase, Users, Star, User, Compass, Sparkles, Calendar, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface ZodiacInfo {
@@ -17,6 +17,7 @@ interface MatchProfile {
   name: string;
   gender: string;
   birthDate: string;
+  birthTime: string;
   age: number;
   zodiac: ZodiacInfo;
   compatibility: number;
@@ -48,6 +49,22 @@ const elementLabels: Record<string, string> = {
   Earth: "토 (土)",
   Metal: "금 (金)",
   Water: "수 (水)",
+};
+
+const birthTimeLabels: Record<string, string> = {
+  unknown: "모름",
+  rat: "자시 (子時)",
+  ox: "축시 (丑時)",
+  tiger: "인시 (寅時)",
+  rabbit: "묘시 (卯時)",
+  dragon: "진시 (辰時)",
+  snake: "사시 (巳時)",
+  horse: "오시 (午時)",
+  sheep: "미시 (未時)",
+  monkey: "신시 (申時)",
+  rooster: "유시 (酉時)",
+  dog: "술시 (戌時)",
+  pig: "해시 (亥時)",
 };
 
 export function MatchList({ matches }: MatchListProps) {
@@ -146,6 +163,14 @@ export function MatchList({ matches }: MatchListProps) {
                     </div>
                     <div className="text-lg font-bold text-primary" data-testid="dialog-match-zodiac">
                       {selectedMatch.zodiac?.korean || "정보 없음"}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                    <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> 태어난 시 (時)
+                    </div>
+                    <div className="text-lg font-bold text-primary" data-testid="dialog-match-birthTime">
+                      {birthTimeLabels[selectedMatch.birthTime] || selectedMatch.birthTime}
                     </div>
                   </div>
                   <div className="p-3 rounded-lg bg-background/50 border border-white/5">
