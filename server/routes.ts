@@ -198,8 +198,8 @@ export async function registerRoutes(
         };
       });
 
-      // Separate matches by category - only show 80% or higher compatibility
-      const MIN_COMPATIBILITY = 80;
+      // Separate matches by category - only show 70% or higher compatibility
+      const MIN_COMPATIBILITY = 70;
       
       const romanceMatches = allMatches
         .filter(m => m.relationType === "Romance" && m.compatibility >= MIN_COMPATIBILITY)

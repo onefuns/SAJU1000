@@ -251,7 +251,7 @@ export function MatchList({ matches }: MatchListProps) {
   const [selectedMatch, setSelectedMatch] = useState<MatchProfile | null>(null);
   const [showAllRomance, setShowAllRomance] = useState(false);
   const [showAllOther, setShowAllOther] = useState(false);
-  const INITIAL_SHOW_COUNT = 3;
+  const INITIAL_SHOW_COUNT = 4;
 
   // Handle both categorized and flat array formats
   const isCategorized = matches && !Array.isArray(matches) && 'romance' in matches;
@@ -331,7 +331,7 @@ export function MatchList({ matches }: MatchListProps) {
 
         {categorizedMatches.romance.length === 0 && categorizedMatches.other.length === 0 && (
           <div className="text-center text-muted-foreground py-8">
-            아직 80% 이상 궁합이 맞는 프로필이 없습니다.
+            아직 70% 이상 궁합이 맞는 프로필이 없습니다.
           </div>
         )}
 
