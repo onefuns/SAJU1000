@@ -30,7 +30,7 @@ export const profiles = pgTable("profiles", {
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [
-  uniqueIndex("unique_profile").on(table.name, table.birthDate, table.birthTime),
+  uniqueIndex("unique_profile").on(table.name, table.birthDate, table.birthTime, table.calendarType),
 ]);
 
 export const insertProfileSchema = createInsertSchema(profiles).omit({

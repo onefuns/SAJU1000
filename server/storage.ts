@@ -28,9 +28,8 @@ export class DatabaseStorage implements IStorage {
     const [profile] = await db.insert(profiles)
       .values(profileData)
       .onConflictDoUpdate({
-        target: [profiles.name, profiles.birthDate, profiles.birthTime],
+        target: [profiles.name, profiles.birthDate, profiles.birthTime, profiles.calendarType],
         set: {
-          calendarType: profileData.calendarType,
           gender: profileData.gender,
           zodiac: profileData.zodiac,
           age: profileData.age,

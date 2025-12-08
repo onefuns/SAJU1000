@@ -79,9 +79,10 @@ The `profiles` table stores:
 - Metadata: `createdAt` timestamp
 
 **Unique Constraint**
-- UNIQUE index on `(name, birth_date, birth_time)` prevents duplicate profiles
-- If same person submits again, existing profile is updated instead of creating duplicate
-- Race condition handling via PostgreSQL error code 23505 (unique violation)
+- UNIQUE index on `(name, birth_date, birth_time, calendar_type)` prevents duplicate profiles
+- Same name+birthDate+birthTime+calendarType = same person (upsert instead of duplicate)
+- Different calendarType (양력/음력) with same other fields = different person
+- Atomic UPSERT using `onConflictDoUpdate` handles race conditions
 
 **Storage Layer**
 - `DatabaseStorage` class implements `IStorage` interface
