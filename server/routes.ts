@@ -198,16 +198,16 @@ export async function registerRoutes(
         };
       });
 
-      // Separate matches by category
+      // Separate matches by category - only show 80% or higher compatibility
+      const MIN_COMPATIBILITY = 80;
+      
       const romanceMatches = allMatches
-        .filter(m => m.relationType === "Romance")
-        .sort((a, b) => b.compatibility - a.compatibility)
-        .slice(0, 3);
+        .filter(m => m.relationType === "Romance" && m.compatibility >= MIN_COMPATIBILITY)
+        .sort((a, b) => b.compatibility - a.compatibility);
       
       const otherMatches = allMatches
-        .filter(m => m.relationType !== "Romance")
-        .sort((a, b) => b.compatibility - a.compatibility)
-        .slice(0, 3);
+        .filter(m => m.relationType !== "Romance" && m.compatibility >= MIN_COMPATIBILITY)
+        .sort((a, b) => b.compatibility - a.compatibility);
 
       // Return categorized matches
       res.json({
