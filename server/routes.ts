@@ -10,11 +10,18 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Create a new profile with saju analysis
+  // Create a new profile with saju analysis (or return existing if already registered)
   app.post("/api/profiles", async (req, res) => {
     try {
       const validatedData = insertProfileSchema.parse(req.body);
       
+      // Check if profile with same name, birthDate, birthTime already exists
+      const existingProfile = await storage.findExistingProfile(
+        validatedData.name,
+        validatedData.birthDate,
+        validatedData.birthTime
+      );
+
       // Calculate Saju (Four Pillars) information
       const sajuAnalysis = calculateSaju(
         validatedData.name,
@@ -23,23 +30,39 @@ export async function registerRoutes(
         validatedData.calendarType
       );
 
-      // Create profile with calculated saju data
-      const profile = await storage.createProfile({
-        ...validatedData,
-        ...sajuAnalysis.elements,
-        mainElement: sajuAnalysis.mainElement,
-        weakness: sajuAnalysis.weakness,
-        luckyColor: sajuAnalysis.luckyColor,
-        luckyDirection: sajuAnalysis.luckyDirection,
-      });
+      let profile;
+
+      if (existingProfile) {
+        // Update existing profile with recalculated saju data
+        profile = await storage.updateProfile(existingProfile.id, {
+          ...validatedData,
+          ...sajuAnalysis.elements,
+          mainElement: sajuAnalysis.mainElement,
+          weakness: sajuAnalysis.weakness,
+          luckyColor: sajuAnalysis.luckyColor,
+          luckyDirection: sajuAnalysis.luckyDirection,
+        });
+        console.log(`Updated existing profile: ${existingProfile.id}`);
+      } else {
+        // Create new profile
+        profile = await storage.createProfile({
+          ...validatedData,
+          ...sajuAnalysis.elements,
+          mainElement: sajuAnalysis.mainElement,
+          weakness: sajuAnalysis.weakness,
+          luckyColor: sajuAnalysis.luckyColor,
+          luckyDirection: sajuAnalysis.luckyDirection,
+        });
+        console.log(`Created new profile: ${profile.id}`);
+      }
 
       res.json(profile);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ error: error.errors });
       } else {
-        console.error("Error creating profile:", error);
-        res.status(500).json({ error: "Failed to create profile" });
+        console.error("Error creating/updating profile:", error);
+        res.status(500).json({ error: "Failed to create/update profile" });
       }
     }
   });
