@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac } from "./saju-calculator";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -53,7 +53,8 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Profile not found" });
       }
 
-      res.json(profile);
+      const zodiac = calculateZodiac(profile.birthDate);
+      res.json({ ...profile, zodiac });
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });
@@ -117,12 +118,15 @@ export async function registerRoutes(
 
         const compatibility = calculateCompatibility(userSaju, profileSaju, relationType);
 
+        const zodiac = calculateZodiac(profile.birthDate);
+        
         return {
           id: profile.id,
           name: profile.name,
           gender: profile.gender,
           birthDate: profile.birthDate,
           age: calculateAge(profile.birthDate),
+          zodiac,
           compatibility,
           relationType,
           mainElement: profile.mainElement,

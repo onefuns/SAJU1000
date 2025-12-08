@@ -3,8 +3,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Heart, Briefcase, Users, Star, User, Compass, Sparkles } from "lucide-react";
+import { Heart, Briefcase, Users, Star, User, Compass, Sparkles, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
+
+interface ZodiacInfo {
+  animal: string;
+  korean: string;
+  hanja: string;
+}
 
 interface MatchProfile {
   id: string;
@@ -12,6 +18,7 @@ interface MatchProfile {
   gender: string;
   birthDate: string;
   age: number;
+  zodiac: ZodiacInfo;
   compatibility: number;
   relationType: "Romance" | "Business" | "Friendship";
   mainElement: string;
@@ -133,6 +140,14 @@ export function MatchList({ matches }: MatchListProps) {
 
               <div className="space-y-4 mt-4">
                 <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                    <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                      <Calendar className="w-3 h-3" /> 띠 (Zodiac)
+                    </div>
+                    <div className="text-lg font-bold text-primary" data-testid="dialog-match-zodiac">
+                      {selectedMatch.zodiac?.korean || "정보 없음"}
+                    </div>
+                  </div>
                   <div className="p-3 rounded-lg bg-background/50 border border-white/5">
                     <div className="text-xs text-muted-foreground mb-1">대표 오행</div>
                     <div className="text-lg font-bold text-primary" data-testid="dialog-match-mainElement">

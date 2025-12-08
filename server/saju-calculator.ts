@@ -3,6 +3,35 @@
 
 export type ElementType = "Wood" | "Fire" | "Earth" | "Metal" | "Water";
 
+export type ZodiacAnimal = "rat" | "ox" | "tiger" | "rabbit" | "dragon" | "snake" | "horse" | "sheep" | "monkey" | "rooster" | "dog" | "pig";
+
+export interface ZodiacInfo {
+  animal: ZodiacAnimal;
+  korean: string;
+  hanja: string;
+}
+
+const zodiacAnimals: ZodiacInfo[] = [
+  { animal: "rat", korean: "쥐띠", hanja: "子" },
+  { animal: "ox", korean: "소띠", hanja: "丑" },
+  { animal: "tiger", korean: "호랑이띠", hanja: "寅" },
+  { animal: "rabbit", korean: "토끼띠", hanja: "卯" },
+  { animal: "dragon", korean: "용띠", hanja: "辰" },
+  { animal: "snake", korean: "뱀띠", hanja: "巳" },
+  { animal: "horse", korean: "말띠", hanja: "午" },
+  { animal: "sheep", korean: "양띠", hanja: "未" },
+  { animal: "monkey", korean: "원숭이띠", hanja: "申" },
+  { animal: "rooster", korean: "닭띠", hanja: "酉" },
+  { animal: "dog", korean: "개띠", hanja: "戌" },
+  { animal: "pig", korean: "돼지띠", hanja: "亥" },
+];
+
+export function calculateZodiac(birthDate: string): ZodiacInfo {
+  const year = new Date(birthDate).getFullYear();
+  const index = (year - 4) % 12;
+  return zodiacAnimals[index];
+}
+
 export interface ElementDistribution {
   wood: number;
   fire: number;

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar } from "lucide-react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
 
@@ -98,6 +98,14 @@ export default function Result() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-lg bg-card border border-white/5">
+                <div className="text-sm text-muted-foreground mb-1 flex items-center gap-2">
+                  <Calendar className="w-3 h-3" /> 띠 (Zodiac)
+                </div>
+                <div className="text-2xl font-bold text-primary" data-testid="text-zodiac">
+                  {profile.zodiac?.korean || "정보 없음"}
+                </div>
+              </div>
               <div className="p-4 rounded-lg bg-card border border-white/5">
                 <div className="text-sm text-muted-foreground mb-1">나의 대표 오행 (Main)</div>
                 <div className="text-2xl font-bold text-primary" data-testid="text-mainElement">{profile.mainElement}</div>
