@@ -508,6 +508,21 @@ export default function Result() {
             </div>
           </div>
         </motion.section>
+
+        {/* Google AdSense */}
+        <motion.section 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="pt-8"
+        >
+          <ins className="adsbygoogle"
+            style={{ display: 'block' }}
+            data-ad-client="ca-pub-2168017604559199"
+            data-ad-slot="auto"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </motion.section>
       </div>
     </div>
   );
