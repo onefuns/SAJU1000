@@ -1,38 +1,58 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { type Profile, type InsertProfile, profiles } from "@shared/schema";
+import { db } from "./db";
+import { eq, ne, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createProfile(profile: InsertProfile & {
+    wood: number;
+    fire: number;
+    earth: number;
+    metal: number;
+    water: number;
+    mainElement: string;
+    weakness: string;
+    luckyColor: string;
+    luckyDirection: string;
+  }): Promise<Profile>;
+  getProfile(id: string): Promise<Profile | undefined>;
+  getAllProfiles(excludeId?: string): Promise<Profile[]>;
+  getRecentProfiles(limit: number, excludeId?: string): Promise<Profile[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async createProfile(profileData: InsertProfile & {
+    wood: number;
+    fire: number;
+    earth: number;
+    metal: number;
+    water: number;
+    mainElement: string;
+    weakness: string;
+    luckyColor: string;
+    luckyDirection: string;
+  }): Promise<Profile> {
+    const [profile] = await db.insert(profiles).values(profileData).returning();
+    return profile;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getProfile(id: string): Promise<Profile | undefined> {
+    const [profile] = await db.select().from(profiles).where(eq(profiles.id, id));
+    return profile;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getAllProfiles(excludeId?: string): Promise<Profile[]> {
+    if (excludeId) {
+      return await db.select().from(profiles).where(ne(profiles.id, excludeId)).orderBy(desc(profiles.createdAt));
+    }
+    return await db.select().from(profiles).orderBy(desc(profiles.createdAt));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getRecentProfiles(limit: number, excludeId?: string): Promise<Profile[]> {
+    if (excludeId) {
+      return await db.select().from(profiles).where(ne(profiles.id, excludeId)).orderBy(desc(profiles.createdAt)).limit(limit);
+    }
+    return await db.select().from(profiles).orderBy(desc(profiles.createdAt)).limit(limit);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

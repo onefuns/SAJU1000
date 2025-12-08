@@ -1,18 +1,45 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
+export const profiles = pgTable("profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  name: text("name").notNull(),
+  birthDate: text("birth_date").notNull(),
+  birthTime: text("birth_time").notNull(),
+  calendarType: text("calendar_type").notNull(),
+  gender: text("gender").notNull(),
+  
+  // Five Elements Distribution (0-100 each, sum to 100)
+  wood: integer("wood").notNull(),
+  fire: integer("fire").notNull(),
+  earth: integer("earth").notNull(),
+  metal: integer("metal").notNull(),
+  water: integer("water").notNull(),
+  
+  // Derived Saju Information
+  mainElement: text("main_element").notNull(),
+  weakness: text("weakness").notNull(),
+  luckyColor: text("lucky_color").notNull(),
+  luckyDirection: text("lucky_direction").notNull(),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertProfileSchema = createInsertSchema(profiles).omit({
+  id: true,
+  wood: true,
+  fire: true,
+  earth: true,
+  metal: true,
+  water: true,
+  mainElement: true,
+  weakness: true,
+  luckyColor: true,
+  luckyDirection: true,
+  createdAt: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertProfile = z.infer<typeof insertProfileSchema>;
+export type Profile = typeof profiles.$inferSelect;

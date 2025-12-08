@@ -1,16 +1,189 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertProfileSchema } from "@shared/schema";
+import { calculateSaju, calculateCompatibility } from "./saju-calculator";
+import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  
+  // Create a new profile with saju analysis
+  app.post("/api/profiles", async (req, res) => {
+    try {
+      const validatedData = insertProfileSchema.parse(req.body);
+      
+      // Calculate Saju (Four Pillars) information
+      const sajuAnalysis = calculateSaju(
+        validatedData.name,
+        validatedData.birthDate,
+        validatedData.birthTime,
+        validatedData.calendarType
+      );
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+      // Create profile with calculated saju data
+      const profile = await storage.createProfile({
+        ...validatedData,
+        ...sajuAnalysis.elements,
+        mainElement: sajuAnalysis.mainElement,
+        weakness: sajuAnalysis.weakness,
+        luckyColor: sajuAnalysis.luckyColor,
+        luckyDirection: sajuAnalysis.luckyDirection,
+      });
+
+      res.json(profile);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors });
+      } else {
+        console.error("Error creating profile:", error);
+        res.status(500).json({ error: "Failed to create profile" });
+      }
+    }
+  });
+
+  // Get profile by ID
+  app.get("/api/profiles/:id", async (req, res) => {
+    try {
+      const profile = await storage.getProfile(req.params.id);
+      
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      res.status(500).json({ error: "Failed to fetch profile" });
+    }
+  });
+
+  // Get matches for a profile
+  app.get("/api/profiles/:id/matches", async (req, res) => {
+    try {
+      const userProfile = await storage.getProfile(req.params.id);
+      
+      if (!userProfile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      // Get other profiles to match with
+      const otherProfiles = await storage.getRecentProfiles(20, req.params.id);
+
+      // Calculate compatibility for each profile
+      const userSaju = {
+        elements: {
+          wood: userProfile.wood,
+          fire: userProfile.fire,
+          earth: userProfile.earth,
+          metal: userProfile.metal,
+          water: userProfile.water,
+        },
+        mainElement: userProfile.mainElement as any,
+        weakness: userProfile.weakness as any,
+        luckyColor: userProfile.luckyColor,
+        luckyDirection: userProfile.luckyDirection,
+      };
+
+      const matches = otherProfiles.map(profile => {
+        const profileSaju = {
+          elements: {
+            wood: profile.wood,
+            fire: profile.fire,
+            earth: profile.earth,
+            metal: profile.metal,
+            water: profile.water,
+          },
+          mainElement: profile.mainElement as any,
+          weakness: profile.weakness as any,
+          luckyColor: profile.luckyColor,
+          luckyDirection: profile.luckyDirection,
+        };
+
+        // Determine relation type based on elements and compatibility
+        let relationType: "Romance" | "Business" | "Friendship" = "Friendship";
+        
+        // Romance: complementary elements (balancing)
+        if (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness) {
+          relationType = "Romance";
+        }
+        // Business: stable earth/metal combinations
+        else if ((userProfile.mainElement === "Earth" || userProfile.mainElement === "Metal") &&
+                 (profile.mainElement === "Earth" || profile.mainElement === "Metal")) {
+          relationType = "Business";
+        }
+
+        const compatibility = calculateCompatibility(userSaju, profileSaju, relationType);
+
+        return {
+          id: profile.id,
+          name: profile.name,
+          age: calculateAge(profile.birthDate),
+          compatibility,
+          relationType,
+          mainElement: profile.mainElement,
+          description: generateMatchDescription(userSaju, profileSaju, relationType),
+        };
+      });
+
+      // Sort by compatibility (highest first) and return top matches
+      const topMatches = matches
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, 6);
+
+      res.json(topMatches);
+    } catch (error) {
+      console.error("Error fetching matches:", error);
+      res.status(500).json({ error: "Failed to fetch matches" });
+    }
+  });
 
   return httpServer;
+}
+
+function calculateAge(birthDate: string): number {
+  const birth = new Date(birthDate);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+  
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+  
+  return age;
+}
+
+function generateMatchDescription(
+  user: any,
+  match: any,
+  relationType: "Romance" | "Business" | "Friendship"
+): string {
+  const descriptions = {
+    Romance: [
+      "Their energy perfectly balances your missing elements.",
+      "Deep emotional connection through complementary forces.",
+      "Harmonious balance that creates lasting bonds.",
+      "Natural chemistry through elemental attraction.",
+    ],
+    Business: [
+      "A steady partner who brings stability to your ventures.",
+      "Mutual strength in business endeavors.",
+      "Strategic partnership with aligned goals.",
+      "Professional synergy through shared elements.",
+    ],
+    Friendship: [
+      "Growth-oriented connection that will help you expand.",
+      "Supportive friendship with natural understanding.",
+      "Similar energies create strong camaraderie.",
+      "Long-lasting friendship through shared values.",
+    ],
+  };
+
+  // Pick description based on hash
+  const hash = (user.mainElement + match.mainElement).length;
+  const options = descriptions[relationType];
+  return options[hash % options.length];
 }
