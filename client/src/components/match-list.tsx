@@ -34,8 +34,14 @@ interface MatchProfile {
   description: string;
 }
 
+interface CategorizedMatches {
+  romance: MatchProfile[];
+  other: MatchProfile[];
+  all: MatchProfile[];
+}
+
 interface MatchListProps {
-  matches: MatchProfile[];
+  matches: CategorizedMatches | MatchProfile[];
 }
 
 const genderLabels: Record<string, string> = {
@@ -67,13 +73,234 @@ const birthTimeLabels: Record<string, string> = {
   pig: "해시 (亥時)",
 };
 
+function MatchCard({ match, index, onSelect }: { match: MatchProfile; index: number; onSelect: (m: MatchProfile) => void }) {
+  return (
+    <motion.div
+      key={match.id}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1 + 0.3 }}
+    >
+      <Card className="bg-card/60 backdrop-blur-sm border-white/5 hover:border-primary/30 transition-all duration-300 group overflow-hidden relative" data-testid={`card-match-${match.id}`}>
+        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <Star className="w-24 h-24 text-primary" />
+        </div>
+        
+        <CardHeader className="pb-3">
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="text-xl font-display text-primary-foreground flex items-center gap-2">
+                <span data-testid={`text-match-name-${match.id}`}>{match.name}</span> <span className="text-muted-foreground text-sm font-sans" data-testid={`text-match-age-${match.id}`}>({match.age}세)</span>
+              </CardTitle>
+              <CardDescription className="flex items-center gap-2 mt-1">
+                {match.relationType === "Romance" && <Heart className="w-3 h-3 text-red-400" />}
+                {match.relationType === "Business" && <Briefcase className="w-3 h-3 text-blue-400" />}
+                {match.relationType === "Friendship" && <Users className="w-3 h-3 text-green-400" />}
+                <span data-testid={`text-match-relationType-${match.id}`}>
+                  {match.relationType === "Romance" ? "연애/결혼" : match.relationType === "Business" ? "비즈니스" : "친구"}
+                </span>
+              </CardDescription>
+            </div>
+            <div className="text-right">
+              <span className="text-2xl font-bold text-primary" data-testid={`text-match-compatibility-${match.id}`}>{match.compatibility}%</span>
+              <div className="text-xs text-muted-foreground">궁합도</div>
+            </div>
+          </div>
+        </CardHeader>
+        
+        <CardContent className="pb-4">
+          <p className="text-sm text-foreground/80 leading-relaxed">
+            {match.description}
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary-foreground/80">
+              {elementLabels[match.mainElement] || match.mainElement}
+            </Badge>
+            <Badge variant="outline" className="border-white/10 text-muted-foreground">
+              {genderLabels[match.gender] || match.gender}
+            </Badge>
+          </div>
+        </CardContent>
+        
+        <CardFooter>
+          <Button 
+            variant="secondary" 
+            className="w-full hover:bg-primary hover:text-primary-foreground transition-colors" 
+            data-testid={`button-view-profile-${match.id}`}
+            onClick={() => onSelect(match)}
+          >
+            프로필 보기
+          </Button>
+        </CardFooter>
+      </Card>
+    </motion.div>
+  );
+}
+
+function MatchDialog({ match, onClose }: { match: MatchProfile | null; onClose: () => void }) {
+  return (
+    <Dialog open={!!match} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md bg-card/95 backdrop-blur-lg border-white/10" data-testid="dialog-match-profile">
+        {match && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-display text-primary flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                  <User className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <span data-testid="dialog-match-name">{match.name}</span>
+                  <div className="text-sm font-normal text-muted-foreground mt-1" data-testid="dialog-match-gender">
+                    {genderLabels[match.gender] || match.gender} · {match.age}세
+                  </div>
+                </div>
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                {match.name}님의 프로필 정보
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                    <Calendar className="w-3 h-3" /> 띠 (Zodiac)
+                  </div>
+                  <div className="text-lg font-bold text-primary" data-testid="dialog-match-zodiac">
+                    {match.zodiac?.korean || "정보 없음"}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> 태어난 시 (時)
+                  </div>
+                  <div className="text-lg font-bold text-primary" data-testid="dialog-match-birthTime">
+                    {birthTimeLabels[match.birthTime] || match.birthTime}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1">대표 오행</div>
+                  <div className="text-lg font-bold text-primary" data-testid="dialog-match-mainElement">
+                    {elementLabels[match.mainElement] || match.mainElement}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1">부족한 기운</div>
+                  <div className="text-lg font-bold text-accent-foreground" data-testid="dialog-match-weakness">
+                    {elementLabels[match.weakness] || match.weakness}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" /> 행운의 색상
+                  </div>
+                  <div className="text-sm font-medium" data-testid="dialog-match-luckyColor">
+                    {match.luckyColor}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                  <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                    <Compass className="w-3 h-3" /> 행운의 방향
+                  </div>
+                  <div className="text-sm font-medium" data-testid="dialog-match-luckyDirection">
+                    {match.luckyDirection}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-background/50 border border-white/5">
+                <div className="text-xs text-muted-foreground mb-2">오행 분포</div>
+                <div className="grid grid-cols-5 gap-1 text-center">
+                  <div>
+                    <div className="text-xs text-muted-foreground">목</div>
+                    <div className="text-sm font-medium text-green-400" data-testid="dialog-match-wood">{match.wood}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">화</div>
+                    <div className="text-sm font-medium text-red-400" data-testid="dialog-match-fire">{match.fire}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">토</div>
+                    <div className="text-sm font-medium text-yellow-400" data-testid="dialog-match-earth">{match.earth}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">금</div>
+                    <div className="text-sm font-medium text-gray-300" data-testid="dialog-match-metal">{match.metal}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground">수</div>
+                    <div className="text-sm font-medium text-blue-400" data-testid="dialog-match-water">{match.water}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center pt-2">
+                <Badge className="bg-primary/20 text-primary border-primary/30">
+                  궁합도 {match.compatibility}%
+                </Badge>
+              </div>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function MatchList({ matches }: MatchListProps) {
   const [selectedMatch, setSelectedMatch] = useState<MatchProfile | null>(null);
+
+  // Handle both categorized and flat array formats
+  const isCategorized = matches && !Array.isArray(matches) && 'romance' in matches;
+  const categorizedMatches = isCategorized ? matches as CategorizedMatches : null;
+  const flatMatches = Array.isArray(matches) ? matches : [];
+
+  if (categorizedMatches) {
+    return (
+      <>
+        {/* Romance/Marriage Section - Opposite Gender */}
+        {categorizedMatches.romance.length > 0 && (
+          <div className="mb-8">
+            <h4 className="text-xl font-display text-pink-400 mb-4 flex items-center gap-2">
+              <Heart className="w-5 h-5" /> 결혼/연애 궁합 (이성)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
+              {categorizedMatches.romance.map((match, index) => (
+                <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Friendship/Business Section - Any Gender */}
+        {categorizedMatches.other.length > 0 && (
+          <div>
+            <h4 className="text-xl font-display text-green-400 mb-4 flex items-center gap-2">
+              <Users className="w-5 h-5" /> 친구/일 궁합
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
+              {categorizedMatches.other.map((match, index) => (
+                <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {categorizedMatches.romance.length === 0 && categorizedMatches.other.length === 0 && (
+          <div className="text-center text-muted-foreground py-8">
+            아직 매칭된 프로필이 없습니다.
+          </div>
+        )}
+
+        <MatchDialog match={selectedMatch} onClose={() => setSelectedMatch(null)} />
+      </>
+    );
+  }
 
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
-        {matches.map((match, index) => (
+        {flatMatches.map((match, index) => (
           <motion.div
             key={match.id}
             initial={{ opacity: 0, y: 20 }}

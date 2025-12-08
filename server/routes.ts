@@ -129,7 +129,19 @@ export async function registerRoutes(
         luckyDirection: userProfile.luckyDirection,
       };
 
-      const matches = deduplicatedProfiles.map(profile => {
+      // Separate profiles by gender for different match types
+      // Only male-female pairs are considered opposite gender (case-insensitive)
+      const isOppositeGender = (gender1: string, gender2: string) => {
+        const g1 = gender1?.toLowerCase();
+        const g2 = gender2?.toLowerCase();
+        const validGenders = ["male", "female"];
+        if (!validGenders.includes(g1) || !validGenders.includes(g2)) {
+          return false;
+        }
+        return (g1 === "male" && g2 === "female") || (g1 === "female" && g2 === "male");
+      };
+      
+      const allMatches = deduplicatedProfiles.map(profile => {
         const profileSaju = {
           elements: {
             wood: profile.wood,
@@ -144,14 +156,15 @@ export async function registerRoutes(
           luckyDirection: profile.luckyDirection,
         };
 
-        // Determine relation type based on elements and compatibility
+        // Determine relation type based on gender and elements
         let relationType: "Romance" | "Business" | "Friendship" = "Friendship";
         
-        // Romance: complementary elements (balancing)
-        if (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness) {
+        // Romance: only for opposite gender with complementary elements
+        if (isOppositeGender(userProfile.gender, profile.gender) &&
+            (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness)) {
           relationType = "Romance";
         }
-        // Business: stable earth/metal combinations
+        // Business: stable earth/metal combinations (any gender)
         else if ((userProfile.mainElement === "Earth" || userProfile.mainElement === "Metal") &&
                  (profile.mainElement === "Earth" || profile.mainElement === "Metal")) {
           relationType = "Business";
@@ -185,12 +198,23 @@ export async function registerRoutes(
         };
       });
 
-      // Sort by compatibility (highest first) and return top matches
-      const topMatches = matches
+      // Separate matches by category
+      const romanceMatches = allMatches
+        .filter(m => m.relationType === "Romance")
         .sort((a, b) => b.compatibility - a.compatibility)
-        .slice(0, 6);
+        .slice(0, 3);
+      
+      const otherMatches = allMatches
+        .filter(m => m.relationType !== "Romance")
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, 3);
 
-      res.json(topMatches);
+      // Return categorized matches
+      res.json({
+        romance: romanceMatches,
+        other: otherMatches,
+        all: [...romanceMatches, ...otherMatches].sort((a, b) => b.compatibility - a.compatibility)
+      });
     } catch (error) {
       console.error("Error fetching matches:", error);
       res.status(500).json({ error: "Failed to fetch matches" });
