@@ -73,9 +73,15 @@ Preferred communication style: Simple, everyday language.
 The `profiles` table stores:
 - User identification: `id` (UUID), `name`
 - Birth information: `birthDate`, `birthTime`, `calendarType`, `gender`
+- Derived from birth date: `zodiac` (띠), `age` (나이) - auto-calculated on profile creation
 - Elemental analysis: `wood`, `fire`, `earth`, `metal`, `water` (integers 0-100, sum to 100)
 - Derived attributes: `mainElement`, `weakness`, `luckyColor`, `luckyDirection`
 - Metadata: `createdAt` timestamp
+
+**Unique Constraint**
+- UNIQUE index on `(name, birth_date, birth_time)` prevents duplicate profiles
+- If same person submits again, existing profile is updated instead of creating duplicate
+- Race condition handling via PostgreSQL error code 23505 (unique violation)
 
 **Storage Layer**
 - `DatabaseStorage` class implements `IStorage` interface

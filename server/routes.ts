@@ -10,17 +10,10 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Create a new profile with saju analysis (or return existing if already registered)
+  // Create or update a profile with saju analysis (atomic upsert)
   app.post("/api/profiles", async (req, res) => {
     try {
       const validatedData = insertProfileSchema.parse(req.body);
-      
-      // Check if profile with same name, birthDate, birthTime already exists
-      const existingProfile = await storage.findExistingProfile(
-        validatedData.name,
-        validatedData.birthDate,
-        validatedData.birthTime
-      );
 
       // Calculate Saju (Four Pillars) information
       const sajuAnalysis = calculateSaju(
@@ -35,36 +28,19 @@ export async function registerRoutes(
       const zodiac = zodiacInfo.korean;
       const age = calculateAge(validatedData.birthDate);
 
-      let profile;
+      // Atomic upsert - insert or update on conflict
+      const profile = await storage.upsertProfile({
+        ...validatedData,
+        zodiac,
+        age,
+        ...sajuAnalysis.elements,
+        mainElement: sajuAnalysis.mainElement,
+        weakness: sajuAnalysis.weakness,
+        luckyColor: sajuAnalysis.luckyColor,
+        luckyDirection: sajuAnalysis.luckyDirection,
+      });
 
-      if (existingProfile) {
-        // Update existing profile with recalculated saju data
-        profile = await storage.updateProfile(existingProfile.id, {
-          ...validatedData,
-          zodiac,
-          age,
-          ...sajuAnalysis.elements,
-          mainElement: sajuAnalysis.mainElement,
-          weakness: sajuAnalysis.weakness,
-          luckyColor: sajuAnalysis.luckyColor,
-          luckyDirection: sajuAnalysis.luckyDirection,
-        });
-        console.log(`Updated existing profile: ${existingProfile.id}`);
-      } else {
-        // Create new profile
-        profile = await storage.createProfile({
-          ...validatedData,
-          zodiac,
-          age,
-          ...sajuAnalysis.elements,
-          mainElement: sajuAnalysis.mainElement,
-          weakness: sajuAnalysis.weakness,
-          luckyColor: sajuAnalysis.luckyColor,
-          luckyDirection: sajuAnalysis.luckyDirection,
-        });
-        console.log(`Created new profile: ${profile.id}`);
-      }
-
+      console.log(`Upserted profile: ${profile.id}`);
       res.json(profile);
     } catch (error) {
       if (error instanceof z.ZodError) {

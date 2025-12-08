@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -29,7 +29,9 @@ export const profiles = pgTable("profiles", {
   luckyDirection: text("lucky_direction").notNull(),
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  uniqueIndex("unique_profile").on(table.name, table.birthDate, table.birthTime),
+]);
 
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
