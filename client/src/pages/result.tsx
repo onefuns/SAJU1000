@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket } from "lucide-react";
 import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
@@ -274,6 +274,35 @@ export default function Result() {
                   </div>
                 </div>
               </div>
+              
+              {/* Lotto 645 Recommendation */}
+              {profile.lottoNumbers && (
+                <div className="pt-4 border-t border-white/10">
+                  <div className="text-center mb-4">
+                    <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2 justify-center">
+                      <Ticket className="w-4 h-4" /> 오늘의 로또 645 추천 번호
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      행운의 숫자 {profile.dailyFortune.luckyNumber}이(가) 포함된 번호입니다
+                    </p>
+                  </div>
+                  <div className="flex justify-center gap-2 flex-wrap" data-testid="lotto-numbers">
+                    {profile.lottoNumbers.map((num: number, idx: number) => (
+                      <div 
+                        key={idx}
+                        className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${
+                          num === profile.dailyFortune.luckyNumber 
+                            ? 'bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-background' 
+                            : 'bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-400'
+                        }`}
+                        data-testid={`lotto-number-${idx}`}
+                      >
+                        {num}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </motion.section>
         )}
