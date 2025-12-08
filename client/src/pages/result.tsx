@@ -3,13 +3,32 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check } from "lucide-react";
+import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
 
 export default function Result() {
   const [, params] = useRoute("/result/:id");
   const profileId = params?.id;
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      const textArea = document.createElement("textarea");
+      textArea.value = window.location.href;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const { data: profile, isLoading: profileLoading, error: profileError } = useQuery({
     queryKey: ["profile", profileId],
@@ -155,6 +174,42 @@ export default function Result() {
             <MatchList matches={matches} />
           )}
         </section>
+
+        {/* Share Section */}
+        <motion.section 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="pt-8 border-t border-white/10"
+        >
+          <div className="text-center space-y-4">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <Share2 className="w-4 h-4" />
+              <span className="text-sm">결과 공유하기</span>
+            </div>
+            <Button 
+              variant="outline" 
+              onClick={handleCopyUrl}
+              className="gap-2 bg-card/50 hover:bg-primary/10 border-white/10 hover:border-primary/30"
+              data-testid="button-copy-url"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-green-500" />
+                  <span className="text-green-500">복사 완료!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>URL 복사하여 공유</span>
+                </>
+              )}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              링크를 복사하여 카카오톡, 인스타그램, 문자 등으로 공유하세요
+            </p>
+          </div>
+        </motion.section>
       </div>
     </div>
   );
