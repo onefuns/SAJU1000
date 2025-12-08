@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus } from "lucide-react";
 import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
@@ -358,6 +358,20 @@ export default function Result() {
             <p className="text-xs text-muted-foreground">
               링크를 복사하여 카카오톡, 인스타그램, 문자 등으로 공유하세요
             </p>
+            
+            <div className="pt-6 border-t border-white/10 mt-6">
+              <Button 
+                onClick={() => window.location.href = "/"}
+                className="gap-2 bg-primary hover:bg-primary/90"
+                data-testid="button-my-saju"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>나도 사주보기</span>
+              </Button>
+              <p className="text-xs text-muted-foreground mt-2">
+                나의 사주와 운세를 알아보세요
+              </p>
+            </div>
           </div>
         </motion.section>
       </div>
