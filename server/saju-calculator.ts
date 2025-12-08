@@ -75,51 +75,167 @@ const elementDirections: Record<ElementType, string> = {
   Water: "북쪽 (North)",
 };
 
+// Heavenly Stems (천간) and their elements
+const heavenlyStems: { name: string; element: ElementType }[] = [
+  { name: "甲", element: "Wood" },   // 갑
+  { name: "乙", element: "Wood" },   // 을
+  { name: "丙", element: "Fire" },   // 병
+  { name: "丁", element: "Fire" },   // 정
+  { name: "戊", element: "Earth" },  // 무
+  { name: "己", element: "Earth" },  // 기
+  { name: "庚", element: "Metal" },  // 경
+  { name: "辛", element: "Metal" },  // 신
+  { name: "壬", element: "Water" },  // 임
+  { name: "癸", element: "Water" },  // 계
+];
+
+// Earthly Branches (지지) and their elements
+const earthlyBranches: { name: string; element: ElementType }[] = [
+  { name: "子", element: "Water" },  // 자 (rat)
+  { name: "丑", element: "Earth" },  // 축 (ox)
+  { name: "寅", element: "Wood" },   // 인 (tiger)
+  { name: "卯", element: "Wood" },   // 묘 (rabbit)
+  { name: "辰", element: "Earth" },  // 진 (dragon)
+  { name: "巳", element: "Fire" },   // 사 (snake)
+  { name: "午", element: "Fire" },   // 오 (horse)
+  { name: "未", element: "Earth" },  // 미 (sheep)
+  { name: "申", element: "Metal" },  // 신 (monkey)
+  { name: "酉", element: "Metal" },  // 유 (rooster)
+  { name: "戌", element: "Earth" },  // 술 (dog)
+  { name: "亥", element: "Water" },  // 해 (pig)
+];
+
+// Map birth time to earthly branch index
+const birthTimeToIndex: Record<string, number> = {
+  "rat": 0,      // 자시
+  "ox": 1,       // 축시
+  "tiger": 2,    // 인시
+  "rabbit": 3,   // 묘시
+  "dragon": 4,   // 진시
+  "snake": 5,    // 사시
+  "horse": 6,    // 오시
+  "sheep": 7,    // 미시
+  "monkey": 8,   // 신시
+  "rooster": 9,  // 유시
+  "dog": 10,     // 술시
+  "pig": 11,     // 해시
+  "unknown": -1,
+};
+
+// Calculate the year pillar stem index
+function getYearStemIndex(year: number): number {
+  return (year - 4) % 10;
+}
+
+// Calculate the year pillar branch index
+function getYearBranchIndex(year: number): number {
+  return (year - 4) % 12;
+}
+
+// Calculate the month stem index based on year stem and lunar month
+function getMonthStemIndex(yearStemIndex: number, month: number): number {
+  const baseIndex = ((yearStemIndex % 5) * 2 + 2) % 10;
+  return (baseIndex + month - 1) % 10;
+}
+
+// Calculate the day stem index using a simplified algorithm
+function getDayStemIndex(year: number, month: number, day: number): number {
+  const baseDate = new Date(1900, 0, 31); // Reference date: 1900-01-31 was 甲子 day
+  const targetDate = new Date(year, month - 1, day);
+  const diffDays = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
+  return ((diffDays % 10) + 10) % 10;
+}
+
+// Calculate the day branch index
+function getDayBranchIndex(year: number, month: number, day: number): number {
+  const baseDate = new Date(1900, 0, 31);
+  const targetDate = new Date(year, month - 1, day);
+  const diffDays = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
+  return ((diffDays % 12) + 12) % 12;
+}
+
+// Calculate the hour stem index based on day stem
+function getHourStemIndex(dayStemIndex: number, hourBranchIndex: number): number {
+  const baseIndex = ((dayStemIndex % 5) * 2) % 10;
+  return (baseIndex + hourBranchIndex) % 10;
+}
+
 export function calculateSaju(
   name: string,
   birthDate: string,
   birthTime: string,
   calendarType: string
 ): SajuAnalysis {
-  // Create a seed from input data
-  const seed = simpleHash(name + birthDate + birthTime + calendarType);
+  const date = new Date(birthDate);
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+
+  // Calculate Four Pillars
+  const yearStemIdx = getYearStemIndex(year);
+  const yearBranchIdx = getYearBranchIndex(year);
+  const monthStemIdx = getMonthStemIndex(yearStemIdx, month);
+  const monthBranchIdx = (month + 1) % 12; // Simplified month branch
+  const dayStemIdx = getDayStemIndex(year, month, day);
+  const dayBranchIdx = getDayBranchIndex(year, month, day);
   
-  // Generate pseudo-random distribution that sums to 100
-  const r1 = seed % 30;
-  const r2 = ((seed >> 2) % 25) + 5;
-  const r3 = ((seed >> 4) % 20) + 10;
-  const r4 = ((seed >> 6) % 15) + 10;
-  const r5 = 100 - r1 - r2 - r3 - r4;
+  // Hour pillar (if known)
+  const hourBranchIdx = birthTimeToIndex[birthTime] ?? -1;
+  const hourStemIdx = hourBranchIdx >= 0 ? getHourStemIndex(dayStemIdx, hourBranchIdx) : -1;
 
-  const elementsRaw = [r1, r2, r3, r4, Math.max(0, r5)];
-  
-  // Ensure sum is exactly 100
-  const total = elementsRaw.reduce((a, b) => a + b, 0);
-  const normalized = elementsRaw.map(v => Math.round((v / total) * 100));
-  const diff = 100 - normalized.reduce((a, b) => a + b, 0);
-  normalized[0] += diff; // Adjust first element to ensure exact 100
-
-  // Shuffle based on seed to mix up which element gets which value
-  const shuffleIndices = [0, 1, 2, 3, 4].sort(() => (seed % 3) - 1);
-  const shuffled = shuffleIndices.map(i => normalized[i]);
-
-  const elements: ElementDistribution = {
-    wood: shuffled[0],
-    fire: shuffled[1],
-    earth: shuffled[2],
-    metal: shuffled[3],
-    water: shuffled[4],
+  // Count elements from all pillars
+  const elementCounts: Record<ElementType, number> = {
+    Wood: 0, Fire: 0, Earth: 0, Metal: 0, Water: 0
   };
 
+  // Year pillar
+  elementCounts[heavenlyStems[yearStemIdx].element] += 15;
+  elementCounts[earthlyBranches[yearBranchIdx].element] += 10;
+
+  // Month pillar
+  elementCounts[heavenlyStems[monthStemIdx].element] += 15;
+  elementCounts[earthlyBranches[monthBranchIdx].element] += 10;
+
+  // Day pillar (most important - represents self)
+  elementCounts[heavenlyStems[dayStemIdx].element] += 20;
+  elementCounts[earthlyBranches[dayBranchIdx].element] += 10;
+
+  // Hour pillar (if known)
+  if (hourStemIdx >= 0 && hourBranchIdx >= 0) {
+    elementCounts[heavenlyStems[hourStemIdx].element] += 10;
+    elementCounts[earthlyBranches[hourBranchIdx].element] += 10;
+  } else {
+    // Distribute evenly if unknown
+    elementCounts.Wood += 4;
+    elementCounts.Fire += 4;
+    elementCounts.Earth += 4;
+    elementCounts.Metal += 4;
+    elementCounts.Water += 4;
+  }
+
+  // Normalize to 100
+  const total = Object.values(elementCounts).reduce((a, b) => a + b, 0);
+  const elements: ElementDistribution = {
+    wood: Math.round((elementCounts.Wood / total) * 100),
+    fire: Math.round((elementCounts.Fire / total) * 100),
+    earth: Math.round((elementCounts.Earth / total) * 100),
+    metal: Math.round((elementCounts.Metal / total) * 100),
+    water: Math.round((elementCounts.Water / total) * 100),
+  };
+
+  // Adjust for rounding
+  const sum = elements.wood + elements.fire + elements.earth + elements.metal + elements.water;
+  if (sum !== 100) {
+    elements.earth += (100 - sum);
+  }
+
   const elementTypes: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
-  const elementValues = Object.values(elements);
+  const elementValues = [elements.wood, elements.fire, elements.earth, elements.metal, elements.water];
   
-  // Identify strongest as main element
-  const maxVal = Math.max(...elementValues);
-  const mainIdx = elementValues.indexOf(maxVal);
-  const mainElement = elementTypes[mainIdx];
+  // Main element is the day stem element (일간)
+  const mainElement = heavenlyStems[dayStemIdx].element;
   
-  // Identify weakest as needed element (Yongsin/용신)
+  // Find the weakest element as the needed element
   const minVal = Math.min(...elementValues);
   const weakIdx = elementValues.indexOf(minVal);
   const weakness = elementTypes[weakIdx];

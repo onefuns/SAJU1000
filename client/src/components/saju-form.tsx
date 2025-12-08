@@ -101,7 +101,7 @@ export function SajuForm() {
             )}
           />
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="birthDate"
@@ -109,7 +109,7 @@ export function SajuForm() {
                 <FormItem>
                   <FormLabel className="text-primary/80">생년월일</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} className="bg-background/50 border-white/10 focus:border-primary/50" data-testid="input-birthDate" />
+                    <Input type="date" {...field} className="bg-background/50 border-white/10 focus:border-primary/50 w-full" data-testid="input-birthDate" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -124,7 +124,7 @@ export function SajuForm() {
                   <FormLabel className="text-primary/80">태어난 시간</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary/50" data-testid="select-birthTime">
+                      <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary/50 w-full" data-testid="select-birthTime">
                         <SelectValue placeholder="시간 선택" />
                       </SelectTrigger>
                     </FormControl>
