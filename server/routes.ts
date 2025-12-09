@@ -10,6 +10,11 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
+  // Health check endpoint for deployment
+  app.get("/api/health", (_req, res) => {
+    res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
   // Create or update a profile with saju analysis (atomic upsert)
   app.post("/api/profiles", async (req, res) => {
     try {
