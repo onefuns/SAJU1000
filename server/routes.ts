@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, ElementType, ElementDistribution } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, ElementType, ElementDistribution } from "./saju-calculator";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -88,8 +88,9 @@ export async function registerRoutes(
       };
       const lifeFortune = getLifeFortune(profile.mainElement as ElementType, elements);
       const marriageFortune = getMarriageFortune(profile.mainElement as ElementType, profile.gender, elements, profile.birthDate);
+      const tojongBigyeol2026 = get2026TojongBigyeol(profile.mainElement as ElementType, profile.birthDate);
       
-      res.json({ ...profile, zodiacInfo, personality, dailyFortune, lottoNumbers, lifeFortune, marriageFortune });
+      res.json({ ...profile, zodiacInfo, personality, dailyFortune, lottoNumbers, lifeFortune, marriageFortune, tojongBigyeol2026 });
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });

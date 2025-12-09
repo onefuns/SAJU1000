@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Leaf, Sun, Wind, Snowflake, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
@@ -336,6 +336,124 @@ export default function Result() {
                   <Compass className="w-4 h-4" /> 결혼 조언
                 </div>
                 <p className="text-foreground/90" data-testid="text-marriage-advice">{profile.marriageFortune.advice}</p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 2026 Tojong Bigyeol Section */}
+        {profile.tojongBigyeol2026 && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-tojong-title">
+                <BookOpen className="inline w-8 h-8 mr-2" />
+                2026년 토종비결
+              </h3>
+              <p className="text-muted-foreground">
+                병오년(丙午年) 말띠 해 | 2026년 나이: {profile.tojongBigyeol2026.koreanAge2026}세
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
+              {/* Year Overview */}
+              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 border border-orange-500/20">
+                <div className="text-sm text-orange-400 mb-2 flex items-center gap-2 justify-center">
+                  <Sun className="w-4 h-4" /> 2026년 총운
+                </div>
+                <p className="text-foreground/90 leading-relaxed" data-testid="text-tojong-overview">
+                  {profile.tojongBigyeol2026.yearOverview}
+                </p>
+              </div>
+
+              {/* Seasonal Fortunes */}
+              <div className="space-y-3">
+                <h4 className="text-lg font-medium text-primary text-center">계절별 운세</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                    <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
+                      <Leaf className="w-4 h-4" /> 봄 (1~3월)
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-spring">{profile.tojongBigyeol2026.seasons.spring}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
+                    <div className="text-sm text-red-400 mb-2 flex items-center gap-2">
+                      <Sun className="w-4 h-4" /> 여름 (4~6월)
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-summer">{profile.tojongBigyeol2026.seasons.summer}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
+                      <Wind className="w-4 h-4" /> 가을 (7~9월)
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-autumn">{profile.tojongBigyeol2026.seasons.autumn}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                    <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
+                      <Snowflake className="w-4 h-4" /> 겨울 (10~12월)
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-winter">{profile.tojongBigyeol2026.seasons.winter}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category Fortunes */}
+              <div className="space-y-3">
+                <h4 className="text-lg font-medium text-primary text-center">분야별 운세</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                    <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
+                      <Coins className="w-4 h-4" /> 재물운
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-wealth">{profile.tojongBigyeol2026.categories.wealth}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                    <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
+                      <Briefcase className="w-4 h-4" /> 직업/사업운
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-career">{profile.tojongBigyeol2026.categories.career}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                    <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
+                      <Activity className="w-4 h-4" /> 건강운
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-health">{profile.tojongBigyeol2026.categories.health}</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                    <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
+                      <Heart className="w-4 h-4" /> 연애운
+                    </div>
+                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-love">{profile.tojongBigyeol2026.categories.love}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Caution and Lucky Months */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
+                  <div className="text-sm text-red-400 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4" /> 주의사항
+                  </div>
+                  <p className="text-foreground/80 text-sm" data-testid="text-tojong-caution">{profile.tojongBigyeol2026.caution}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                  <div className="text-sm text-purple-400 mb-2 flex items-center gap-2">
+                    <Star className="w-4 h-4" /> 행운의 달
+                  </div>
+                  <p className="text-foreground/80 text-sm" data-testid="text-tojong-lucky-months">{profile.tojongBigyeol2026.luckyMonths}</p>
+                </div>
+              </div>
+
+              {/* Year Advice */}
+              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-white/10">
+                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
+                  <Compass className="w-4 h-4" /> 2026년 조언
+                </div>
+                <p className="text-foreground/90 font-medium" data-testid="text-tojong-advice">{profile.tojongBigyeol2026.advice}</p>
               </div>
             </div>
           </motion.section>
