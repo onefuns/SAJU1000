@@ -639,6 +639,29 @@ export default function Result() {
                   익명으로 대화를 나눠보세요
                 </p>
               </div>
+              <div className="pt-4 mt-4 text-center">
+                <p className="text-xs text-muted-foreground mb-2">협찬</p>
+                <div className="flex justify-center gap-4">
+                  <a 
+                    href="https://www.instagram.com/aaaangd" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-sm text-pink-400 hover:text-pink-300 underline"
+                    data-testid="link-sponsor-angd"
+                  >
+                    더 앙드
+                  </a>
+                  <a 
+                    href="https://www.instagram.com/lalabin_hannam" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-sm text-pink-400 hover:text-pink-300 underline"
+                    data-testid="link-sponsor-lalabin"
+                  >
+                    라라빈 한남
+                  </a>
+                </div>
+              </div>
               <div className="pt-6 border-t border-white/10 mt-6 text-center text-xs text-muted-foreground space-y-2">
                 <p>사주천은 정식 서비스가 아닙니다. 재미로 만들어진 MVP모델이라 친구들과 편하게 즐기세요</p>
                 <p>Developer: HAINNO<br />E-mail: onios888@gmail.com</p>
