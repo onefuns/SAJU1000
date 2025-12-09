@@ -521,6 +521,10 @@ export default function Result() {
                   익명으로 대화를 나눠보세요
                 </p>
               </div>
+              <div className="pt-6 border-t border-white/10 mt-6 text-center text-xs text-muted-foreground space-y-2">
+                <p>사주천은 정식 서비스가 아닙니다. 재미로 만들어진 MVP모델이라 친구들과 편하게 즐기세요</p>
+                <p>Developer: HAINNO<br />E-mail: onios888@gmail.com</p>
+              </div>
             </div>
           </div>
         </motion.section>
