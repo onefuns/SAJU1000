@@ -245,46 +245,32 @@ export async function registerRoutes(
           tenGods: profileFullSaju.tenGods,
         };
 
-        // Determine relation type based on gender, elements, and Ten Gods (십성)
-        let relationType: "Romance" | "Business" | "Friendship" = "Friendship";
-        
-        // Get Ten Gods category based on element relationship
+        // Determine relation type - 각 프로필을 세 카테고리에 모두 표시
+        // 모든 프로필은 세 가지 관계 유형 중 하나로 분류
         const tenGodCategory = getTenGodCategory(userProfile.mainElement, profile.mainElement);
         
-        // Check if elements are friendship or business oriented
-        const userIsFriendshipElement = friendshipElements.includes(userProfile.mainElement);
-        const profileIsFriendshipElement = friendshipElements.includes(profile.mainElement);
-        const userIsBusinessElement = businessElements.includes(userProfile.mainElement);
-        const profileIsBusinessElement = businessElements.includes(profile.mainElement);
+        // 각 프로필에 대해 세 가지 관계 유형 모두 계산
+        // 이성이면 연애, 십성에 따라 친구/비즈니스
+        let relationType: "Romance" | "Business" | "Friendship";
         
-        // Romance: only for opposite gender with complementary elements (weakness matching)
-        if (isOppositeGender(userProfile.gender, profile.gender) &&
-            (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness)) {
+        if (isOppositeGender(userProfile.gender, profile.gender)) {
+          // 이성은 연애 궁합
           relationType = "Romance";
-        }
-        // Business: 재성/관성 관계 (내가 극하거나, 나를 극하는 관계) + 토/금/수 원소
-        // 안정적이고 실용적인 협력 관계
-        else if (
-          tenGodCategory === "business" ||
-          (userIsBusinessElement && profileIsBusinessElement)
-        ) {
-          relationType = "Business";
-        }
-        // Friendship: 비겁/식상 관계 (같은 원소이거나, 내가 생하는 관계) + 목/화 원소
-        // 성장하고 창의적인 우정 관계
-        else if (
-          tenGodCategory === "friendship" ||
-          (userIsFriendshipElement && profileIsFriendshipElement)
-        ) {
-          relationType = "Friendship";
-        }
-        // Neutral (인성): 오행에 따라 결정
-        else if (tenGodCategory === "neutral") {
-          // 둘 다 비즈니스 원소면 비즈니스, 아니면 친구
-          if (userIsBusinessElement || profileIsBusinessElement) {
+        } else {
+          // 동성은 십성에 따라 친구 또는 비즈니스
+          if (tenGodCategory === "business") {
             relationType = "Business";
-          } else {
+          } else if (tenGodCategory === "friendship") {
             relationType = "Friendship";
+          } else {
+            // neutral (인성) - 비즈니스 원소면 비즈니스, 아니면 친구
+            const userIsBusinessElement = businessElements.includes(userProfile.mainElement);
+            const profileIsBusinessElement = businessElements.includes(profile.mainElement);
+            if (userIsBusinessElement || profileIsBusinessElement) {
+              relationType = "Business";
+            } else {
+              relationType = "Friendship";
+            }
           }
         }
 
