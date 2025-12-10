@@ -622,23 +622,24 @@ function getTenGodRomanceScore(mainElement1: ElementType, mainElement2: ElementT
 }
 
 // Calculate compatibility score between two profiles based on Five Elements, Ten Gods, and Day Branch
+// 점수 체계: 기본 40점, 최대 100점 (100%는 일지합 + 오행 완벽 보완 시에만)
 export function calculateCompatibility(
   profile1: SajuAnalysis,
   profile2: SajuAnalysis,
   relationType: "Romance" | "Business" | "Friendship"
 ): number {
-  let score = 50; // Base score
+  let score = 40; // Base score (낮춤)
 
   // === 오행 (Five Elements) Analysis ===
   
-  // If partner's main element matches your weakness (balancing effect) - very good
+  // If partner's main element matches your weakness (balancing effect)
   if (profile1.weakness === profile2.mainElement) {
-    score += 25;
+    score += 15;
   }
   
   // If your main element matches partner's weakness - mutual benefit
   if (profile1.mainElement === profile2.weakness) {
-    score += 20;
+    score += 12;
   }
 
   // Element interaction bonuses (상생)
@@ -650,19 +651,17 @@ export function calculateCompatibility(
     Water: "Wood",
   };
 
-  // Generative cycle bonus
-  if (generativeCycles[profile1.mainElement] === profile2.mainElement) {
-    score += 12;
-  }
-  if (generativeCycles[profile2.mainElement] === profile1.mainElement) {
-    score += 12;
+  // Generative cycle bonus (한 방향만)
+  if (generativeCycles[profile1.mainElement] === profile2.mainElement ||
+      generativeCycles[profile2.mainElement] === profile1.mainElement) {
+    score += 8;
   }
 
   // === Romance-specific: 십성 + 일지 충합 분석 ===
   if (relationType === "Romance") {
     // 십성 기반 연애 점수
     const tenGodScore = getTenGodRomanceScore(profile1.mainElement, profile2.mainElement);
-    score += tenGodScore;
+    score += Math.min(tenGodScore, 10); // 최대 10점
     
     // 일지 (Day Branch) 충합 분석
     if (profile1.dayBranch && profile2.dayBranch) {
@@ -671,45 +670,45 @@ export function calculateCompatibility(
       
       // 일지 육합 - 결혼 인연의 핵심! (최대 보너스)
       if (dayBranchHarmonies[dayBranch1] === dayBranch2) {
-        score += 20; // 일지합은 최고의 배우자 인연
+        score += 15; // 일지합은 최고의 배우자 인연
       }
       
       // 일지 충 - 강한 끌림이지만 갈등도 있음
       if (dayBranchClashes[dayBranch1] === dayBranch2) {
-        score += 5; // 충은 끌림은 있지만 갈등 가능성
+        score += 3; // 충은 끌림은 있지만 갈등 가능성
       }
     }
     
     // 오행 차이 - 연애에서는 적당한 차이가 좋음
     const difference = calculateElementDifference(profile1.elements, profile2.elements);
-    score += difference * 6;
+    score += Math.round(difference * 5);
   }
 
   // === Friendship: 비겁/식상 조화 ===
   if (relationType === "Friendship") {
     const similarity = calculateElementSimilarity(profile1.elements, profile2.elements);
-    score += similarity * 12;
+    score += Math.round(similarity * 10);
     
     // 같은 원소끼리 (비겁) - 친구에게 좋음
     if (profile1.mainElement === profile2.mainElement) {
-      score += 10;
+      score += 8;
     }
     // 내가 생하는 관계 (식상) - 편하게 도와주는 관계
-    if (generativeCycles[profile1.mainElement] === profile2.mainElement ||
-        generativeCycles[profile2.mainElement] === profile1.mainElement) {
-      score += 8;
+    else if (generativeCycles[profile1.mainElement] === profile2.mainElement ||
+             generativeCycles[profile2.mainElement] === profile1.mainElement) {
+      score += 6;
     }
   }
 
   // === Business: 재성/관성 + 안정 ===
   if (relationType === "Business") {
     const similarity = calculateElementSimilarity(profile1.elements, profile2.elements);
-    score += similarity * 8;
+    score += Math.round(similarity * 8);
     
     // 토/금/수 조합 - 비즈니스에 안정적
     const stableElements: ElementType[] = ["Earth", "Metal", "Water"];
     if (stableElements.includes(profile1.mainElement) && stableElements.includes(profile2.mainElement)) {
-      score += 10;
+      score += 8;
     }
     
     // 재성/관성 관계 - 비즈니스에서 생산적
@@ -718,7 +717,7 @@ export function calculateCompatibility(
     const idx2 = elementOrder.indexOf(profile2.mainElement);
     const diff = (idx2 - idx1 + 5) % 5;
     if (diff === 2 || diff === 3) {
-      score += 8; // 재성/관성 관계
+      score += 6; // 재성/관성 관계
     }
   }
 
