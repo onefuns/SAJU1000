@@ -334,23 +334,21 @@ export async function registerRoutes(
         };
       });
 
-      // Separate matches by category - only show 65% or higher compatibility
-      // 카테고리별 최대 20명까지만 표시
-      const MIN_COMPATIBILITY = 65;
-      const MAX_PER_CATEGORY = 20;
+      // Separate matches by category - show top 30 per category (sorted by compatibility)
+      const MAX_PER_CATEGORY = 30;
       
       const romanceMatches = allMatches
-        .filter(m => m.relationType === "Romance" && m.compatibility >= MIN_COMPATIBILITY)
+        .filter(m => m.relationType === "Romance")
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, MAX_PER_CATEGORY);
       
       const friendshipMatches = allMatches
-        .filter(m => m.relationType === "Friendship" && m.compatibility >= MIN_COMPATIBILITY)
+        .filter(m => m.relationType === "Friendship")
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, MAX_PER_CATEGORY);
       
       const businessMatches = allMatches
-        .filter(m => m.relationType === "Business" && m.compatibility >= MIN_COMPATIBILITY)
+        .filter(m => m.relationType === "Business")
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, MAX_PER_CATEGORY);
 
