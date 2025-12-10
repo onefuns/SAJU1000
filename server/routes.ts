@@ -334,9 +334,9 @@ export async function registerRoutes(
         };
       });
 
-      // Separate matches by category - only show 90% or higher compatibility (전체 회원 중 90% 이상만)
+      // Separate matches by category - only show 65% or higher compatibility
       // 카테고리별 최대 20명까지만 표시
-      const MIN_COMPATIBILITY = 90;
+      const MIN_COMPATIBILITY = 65;
       const MAX_PER_CATEGORY = 20;
       
       const romanceMatches = allMatches
