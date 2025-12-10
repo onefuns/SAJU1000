@@ -572,7 +572,56 @@ export function calculateSaju(
   };
 }
 
-// Calculate compatibility score between two profiles based on Five Elements theory
+// 일지 육합 (Day Branch Six Harmonies) - 결혼/연애에서 가장 중요
+const dayBranchHarmonies: Record<string, string> = {
+  "子": "丑", "丑": "子", // 자축합 (토)
+  "寅": "亥", "亥": "寅", // 인해합 (목)
+  "卯": "戌", "戌": "卯", // 묘술합 (화)
+  "辰": "酉", "酉": "辰", // 진유합 (금)
+  "巳": "申", "申": "巳", // 사신합 (수)
+  "午": "未", "未": "午", // 오미합 (토/화)
+};
+
+// 일지 충 (Day Branch Clash) - 연애에서 주의
+const dayBranchClashes: Record<string, string> = {
+  "子": "午", "午": "子",
+  "丑": "未", "未": "丑",
+  "寅": "申", "申": "寅",
+  "卯": "酉", "酉": "卯",
+  "辰": "戌", "戌": "辰",
+  "巳": "亥", "亥": "巳",
+};
+
+// 십성 기반 연애 궁합 (Ten Gods Romance Compatibility)
+// 정관/정재: 정통적인 배우자 인연
+// 편관/편재: 강렬한 끌림, 도전적 관계
+function getTenGodRomanceScore(mainElement1: ElementType, mainElement2: ElementType): number {
+  const elementOrder: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
+  const idx1 = elementOrder.indexOf(mainElement1);
+  const idx2 = elementOrder.indexOf(mainElement2);
+  
+  if (idx1 === -1 || idx2 === -1) return 0;
+  
+  const diff = (idx2 - idx1 + 5) % 5;
+  
+  // diff 2: 재성 (내가 극함) - 남자에게 여자 인연
+  // diff 3: 관성 (나를 극함) - 여자에게 남자 인연
+  // 전통 사주에서 재성/관성이 배우자 인연
+  if (diff === 2 || diff === 3) return 15;
+  
+  // diff 4: 인성 (나를 생함) - 서포트하는 관계
+  if (diff === 4) return 10;
+  
+  // diff 1: 식상 (내가 생함) - 표현/감정 공유
+  if (diff === 1) return 8;
+  
+  // diff 0: 비겁 (같은 원소) - 친구 같은 연인
+  if (diff === 0) return 5;
+  
+  return 0;
+}
+
+// Calculate compatibility score between two profiles based on Five Elements, Ten Gods, and Day Branch
 export function calculateCompatibility(
   profile1: SajuAnalysis,
   profile2: SajuAnalysis,
@@ -580,9 +629,11 @@ export function calculateCompatibility(
 ): number {
   let score = 50; // Base score
 
+  // === 오행 (Five Elements) Analysis ===
+  
   // If partner's main element matches your weakness (balancing effect) - very good
   if (profile1.weakness === profile2.mainElement) {
-    score += 30;
+    score += 25;
   }
   
   // If your main element matches partner's weakness - mutual benefit
@@ -590,33 +641,85 @@ export function calculateCompatibility(
     score += 20;
   }
 
-  // Element interaction bonuses
+  // Element interaction bonuses (상생)
   const generativeCycles: Record<ElementType, ElementType> = {
-    Wood: "Fire",   // Wood generates Fire
-    Fire: "Earth",  // Fire generates Earth
-    Earth: "Metal", // Earth generates Metal
-    Metal: "Water", // Metal generates Water
-    Water: "Wood",  // Water generates Wood
+    Wood: "Fire",
+    Fire: "Earth",
+    Earth: "Metal",
+    Metal: "Water",
+    Water: "Wood",
   };
 
   // Generative cycle bonus
   if (generativeCycles[profile1.mainElement] === profile2.mainElement) {
-    score += 15;
+    score += 12;
   }
   if (generativeCycles[profile2.mainElement] === profile1.mainElement) {
-    score += 15;
+    score += 12;
   }
 
-  // Similar element distribution can be good for friendship/business
-  if (relationType === "Friendship" || relationType === "Business") {
-    const similarity = calculateElementSimilarity(profile1.elements, profile2.elements);
-    score += similarity * 10;
-  }
-
-  // For romance, opposites attract more
+  // === Romance-specific: 십성 + 일지 충합 분석 ===
   if (relationType === "Romance") {
+    // 십성 기반 연애 점수
+    const tenGodScore = getTenGodRomanceScore(profile1.mainElement, profile2.mainElement);
+    score += tenGodScore;
+    
+    // 일지 (Day Branch) 충합 분석
+    if (profile1.dayBranch && profile2.dayBranch) {
+      const dayBranch1 = profile1.dayBranch.name;
+      const dayBranch2 = profile2.dayBranch.name;
+      
+      // 일지 육합 - 결혼 인연의 핵심! (최대 보너스)
+      if (dayBranchHarmonies[dayBranch1] === dayBranch2) {
+        score += 20; // 일지합은 최고의 배우자 인연
+      }
+      
+      // 일지 충 - 강한 끌림이지만 갈등도 있음
+      if (dayBranchClashes[dayBranch1] === dayBranch2) {
+        score += 5; // 충은 끌림은 있지만 갈등 가능성
+      }
+    }
+    
+    // 오행 차이 - 연애에서는 적당한 차이가 좋음
     const difference = calculateElementDifference(profile1.elements, profile2.elements);
-    score += difference * 8;
+    score += difference * 6;
+  }
+
+  // === Friendship: 비겁/식상 조화 ===
+  if (relationType === "Friendship") {
+    const similarity = calculateElementSimilarity(profile1.elements, profile2.elements);
+    score += similarity * 12;
+    
+    // 같은 원소끼리 (비겁) - 친구에게 좋음
+    if (profile1.mainElement === profile2.mainElement) {
+      score += 10;
+    }
+    // 내가 생하는 관계 (식상) - 편하게 도와주는 관계
+    if (generativeCycles[profile1.mainElement] === profile2.mainElement ||
+        generativeCycles[profile2.mainElement] === profile1.mainElement) {
+      score += 8;
+    }
+  }
+
+  // === Business: 재성/관성 + 안정 ===
+  if (relationType === "Business") {
+    const similarity = calculateElementSimilarity(profile1.elements, profile2.elements);
+    score += similarity * 8;
+    
+    // 토/금/수 조합 - 비즈니스에 안정적
+    const stableElements: ElementType[] = ["Earth", "Metal", "Water"];
+    if (stableElements.includes(profile1.mainElement) && stableElements.includes(profile2.mainElement)) {
+      score += 10;
+    }
+    
+    // 재성/관성 관계 - 비즈니스에서 생산적
+    const elementOrder: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
+    const idx1 = elementOrder.indexOf(profile1.mainElement);
+    const idx2 = elementOrder.indexOf(profile2.mainElement);
+    const diff = (idx2 - idx1 + 5) % 5;
+    if (diff === 2 || diff === 3) {
+      score += 8; // 재성/관성 관계
+    }
   }
 
   // Ensure score is between 0-100
@@ -639,6 +742,22 @@ const generativeCycleDescriptions: Record<ElementType, { generates: ElementType;
   Water: { generates: "Wood", description: "수(水)가 목(木)을 생하여 성장을 도와줍니다" }
 };
 
+// 일지 한글 매핑
+const dayBranchKorean: Record<string, string> = {
+  "子": "자(子)", "丑": "축(丑)", "寅": "인(寅)", "卯": "묘(卯)",
+  "辰": "진(辰)", "巳": "사(巳)", "午": "오(午)", "未": "미(未)",
+  "申": "신(申)", "酉": "유(酉)", "戌": "술(戌)", "亥": "해(亥)"
+};
+
+// 십성 한글 설명
+const tenGodRelationDescriptions: Record<number, { name: string; romanceDesc: string; friendDesc: string; businessDesc: string }> = {
+  0: { name: "비겁", romanceDesc: "친구 같은 편안한 연인 관계", friendDesc: "서로를 잘 이해하는 동료", businessDesc: "같은 목표를 향해 달리는 파트너" },
+  1: { name: "식상", romanceDesc: "감정을 편하게 표현할 수 있는 관계", friendDesc: "창의적인 아이디어를 나누는 사이", businessDesc: "혁신적인 협업이 가능한 관계" },
+  2: { name: "재성", romanceDesc: "남성에게 인연의 여성, 끌림이 강한 관계", friendDesc: "실질적인 도움을 주고받는 관계", businessDesc: "재물운을 함께 만들어가는 파트너" },
+  3: { name: "관성", romanceDesc: "여성에게 인연의 남성, 이끌림을 느끼는 관계", friendDesc: "서로 성장을 자극하는 관계", businessDesc: "리더십과 책임감을 나누는 파트너" },
+  4: { name: "인성", romanceDesc: "서로를 따뜻하게 보살피는 관계", friendDesc: "지혜와 조언을 나누는 관계", businessDesc: "멘토와 멘티 같은 협력 관계" },
+};
+
 export function getCompatibilityReasons(
   myName: string,
   partnerName: string,
@@ -655,39 +774,78 @@ export function getCompatibilityReasons(
     Metal: "Water",
     Water: "Wood"
   };
+  
+  // 십성 관계 계산
+  const elementOrder: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
+  const myIdx = elementOrder.indexOf(myAnalysis.mainElement);
+  const partnerIdx = elementOrder.indexOf(partnerAnalysis.mainElement);
+  const tenGodDiff = (partnerIdx - myIdx + 5) % 5;
+  const tenGodInfo = tenGodRelationDescriptions[tenGodDiff];
 
+  // === 연애/결혼 궁합 ===
+  if (relationType === "Romance") {
+    // 일지 충합 분석 (가장 중요!)
+    if (myAnalysis.dayBranch && partnerAnalysis.dayBranch) {
+      const myDayBranch = myAnalysis.dayBranch.name;
+      const partnerDayBranch = partnerAnalysis.dayBranch.name;
+      
+      // 일지 육합 - 최고의 결혼 인연
+      if (dayBranchHarmonies[myDayBranch] === partnerDayBranch) {
+        reasons.push(`💍 일지합(日支合)! ${myName}님의 ${dayBranchKorean[myDayBranch]}과 ${partnerName}님의 ${dayBranchKorean[partnerDayBranch]}이 합을 이룹니다. 전통 사주에서 최고의 결혼 인연으로 봅니다!`);
+      }
+      
+      // 일지 충 - 강한 끌림이지만 갈등 가능성
+      if (dayBranchClashes[myDayBranch] === partnerDayBranch) {
+        reasons.push(`⚡ 일지충(日支沖)! ${dayBranchKorean[myDayBranch]}과 ${dayBranchKorean[partnerDayBranch]}이 충을 이룹니다. 강한 끌림이 있지만 갈등도 있을 수 있어요. 서로 이해하려는 노력이 필요합니다.`);
+      }
+    }
+    
+    // 십성 기반 연애 분석
+    if (tenGodInfo) {
+      reasons.push(`💕 십성 분석: ${tenGodInfo.name} 관계 - ${tenGodInfo.romanceDesc}`);
+    }
+  }
+  
+  // === 친구 궁합 ===
+  if (relationType === "Friendship") {
+    if (tenGodInfo) {
+      reasons.push(`🤝 십성 분석: ${tenGodInfo.name} 관계 - ${tenGodInfo.friendDesc}`);
+    }
+    
+    if (myAnalysis.mainElement === partnerAnalysis.mainElement) {
+      reasons.push(`같은 ${elementKorean[myAnalysis.mainElement]} 기운을 가져 서로를 잘 이해하고 공감할 수 있어요!`);
+    }
+  }
+  
+  // === 비즈니스 궁합 ===
+  if (relationType === "Business") {
+    if (tenGodInfo) {
+      reasons.push(`💼 십성 분석: ${tenGodInfo.name} 관계 - ${tenGodInfo.businessDesc}`);
+    }
+    
+    const stableElements = ["Earth", "Metal", "Water"];
+    if (stableElements.includes(myAnalysis.mainElement) && stableElements.includes(partnerAnalysis.mainElement)) {
+      reasons.push(`토/금/수의 안정적인 오행 조합으로 비즈니스에서 신뢰할 수 있는 파트너입니다.`);
+    }
+  }
+
+  // 오행 보완 관계
   if (myAnalysis.weakness === partnerAnalysis.mainElement) {
-    reasons.push(`${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]} 기운이 ${myName}님에게 부족한 ${elementKorean[myAnalysis.weakness]} 기운을 보완해줍니다. 함께하면 더욱 균형잡힌 에너지를 얻을 수 있어요!`);
+    reasons.push(`${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]} 기운이 ${myName}님에게 부족한 기운을 보완해줍니다.`);
   }
   
   if (partnerAnalysis.weakness === myAnalysis.mainElement) {
-    reasons.push(`${myName}님의 ${elementKorean[myAnalysis.mainElement]} 기운이 ${partnerName}님에게 부족한 ${elementKorean[partnerAnalysis.weakness]} 기운을 채워줍니다. 서로에게 좋은 영향을 주는 관계예요!`);
+    reasons.push(`${myName}님의 ${elementKorean[myAnalysis.mainElement]} 기운이 ${partnerName}님에게 부족한 기운을 채워줍니다.`);
   }
 
+  // 상생 관계
   if (generativeCycles[myAnalysis.mainElement] === partnerAnalysis.mainElement) {
     const desc = generativeCycleDescriptions[myAnalysis.mainElement];
-    reasons.push(`${myName}님의 ${elementKorean[myAnalysis.mainElement]}이(가) ${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]}을(를) 생(生)합니다. ${desc.description}.`);
-  }
-  
-  if (generativeCycles[partnerAnalysis.mainElement] === myAnalysis.mainElement) {
-    const desc = generativeCycleDescriptions[partnerAnalysis.mainElement];
-    reasons.push(`${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]}이(가) ${myName}님의 ${elementKorean[myAnalysis.mainElement]}을(를) 생(生)합니다. ${desc.description}.`);
-  }
-
-  if (relationType === "Romance") {
-    if (myAnalysis.mainElement !== partnerAnalysis.mainElement) {
-      reasons.push(`서로 다른 오행의 기운(${elementKorean[myAnalysis.mainElement]} ↔ ${elementKorean[partnerAnalysis.mainElement]})을 가져 서로에게 새로운 시각과 자극을 줄 수 있어요. 연애에서 좋은 케미를 만들어요!`);
-    }
-  }
-
-  if (relationType === "Friendship" || relationType === "Business") {
-    if (myAnalysis.mainElement === partnerAnalysis.mainElement) {
-      reasons.push(`같은 ${elementKorean[myAnalysis.mainElement]} 기운을 가져 서로를 잘 이해하고 공감할 수 있어요. ${relationType === "Business" ? "업무 협력" : "우정"}에 좋은 조합이에요!`);
-    }
+    reasons.push(`${desc.description} - 상생의 좋은 에너지가 흐릅니다.`);
   }
 
   if (reasons.length === 0) {
-    reasons.push(`두 분의 오행 조합이 자연스럽게 어우러져 좋은 궁합을 보여요. 서로 존중하며 관계를 발전시켜 나가세요!`);
+    reasons.push(`두 분의 사주 조합이 자연스럽게 어우러져 좋은 궁합을 보여요!`);
   }
 
   return reasons;
