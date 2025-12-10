@@ -37,7 +37,8 @@ interface MatchProfile {
 
 interface CategorizedMatches {
   romance: MatchProfile[];
-  other: MatchProfile[];
+  friendship: MatchProfile[];
+  business: MatchProfile[];
   all: MatchProfile[];
 }
 
@@ -267,7 +268,8 @@ function MatchDialog({ match, onClose }: { match: MatchProfile | null; onClose: 
 export function MatchList({ matches }: MatchListProps) {
   const [selectedMatch, setSelectedMatch] = useState<MatchProfile | null>(null);
   const [showAllRomance, setShowAllRomance] = useState(false);
-  const [showAllOther, setShowAllOther] = useState(false);
+  const [showAllFriendship, setShowAllFriendship] = useState(false);
+  const [showAllBusiness, setShowAllBusiness] = useState(false);
   const INITIAL_SHOW_COUNT = 4;
 
   // Handle both categorized and flat array formats
@@ -279,12 +281,16 @@ export function MatchList({ matches }: MatchListProps) {
     const romanceToShow = showAllRomance 
       ? categorizedMatches.romance 
       : categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT);
-    const otherToShow = showAllOther 
-      ? categorizedMatches.other 
-      : categorizedMatches.other.slice(0, INITIAL_SHOW_COUNT);
+    const friendshipToShow = showAllFriendship 
+      ? categorizedMatches.friendship 
+      : categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT);
+    const businessToShow = showAllBusiness 
+      ? categorizedMatches.business 
+      : categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT);
     
     const hasMoreRomance = categorizedMatches.romance.length > INITIAL_SHOW_COUNT;
-    const hasMoreOther = categorizedMatches.other.length > INITIAL_SHOW_COUNT;
+    const hasMoreFriendship = categorizedMatches.friendship.length > INITIAL_SHOW_COUNT;
+    const hasMoreBusiness = categorizedMatches.business.length > INITIAL_SHOW_COUNT;
 
     return (
       <>
@@ -317,38 +323,67 @@ export function MatchList({ matches }: MatchListProps) {
           </div>
         )}
 
-        {/* Friendship/Business Section - Any Gender */}
-        {categorizedMatches.other.length > 0 && (
-          <div>
+        {/* Friendship Section */}
+        {categorizedMatches.friendship.length > 0 && (
+          <div className="mb-8">
             <h4 className="text-xl font-display text-green-400 mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5" /> 친구/일 궁합
+              <Users className="w-5 h-5" /> 친구 궁합
               <span className="text-sm text-muted-foreground font-normal">
-                ({categorizedMatches.other.length}명)
+                ({categorizedMatches.friendship.length}명)
               </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
-              {otherToShow.map((match, index) => (
+              {friendshipToShow.map((match, index) => (
                 <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
               ))}
             </div>
-            {hasMoreOther && !showAllOther && (
+            {hasMoreFriendship && !showAllFriendship && (
               <div className="text-center mt-6">
                 <Button 
                   variant="outline" 
-                  onClick={() => setShowAllOther(true)}
+                  onClick={() => setShowAllFriendship(true)}
                   className="border-green-500/30 text-green-400 hover:bg-green-500/10"
-                  data-testid="button-show-more-other"
+                  data-testid="button-show-more-friendship"
                 >
-                  더보기 ({categorizedMatches.other.length - INITIAL_SHOW_COUNT}명 더)
+                  더보기 ({categorizedMatches.friendship.length - INITIAL_SHOW_COUNT}명 더)
                 </Button>
               </div>
             )}
           </div>
         )}
 
-        {categorizedMatches.romance.length === 0 && categorizedMatches.other.length === 0 && (
+        {/* Business Section */}
+        {categorizedMatches.business.length > 0 && (
+          <div className="mb-8">
+            <h4 className="text-xl font-display text-blue-400 mb-4 flex items-center gap-2">
+              <Briefcase className="w-5 h-5" /> 비즈니스 궁합
+              <span className="text-sm text-muted-foreground font-normal">
+                ({categorizedMatches.business.length}명)
+              </span>
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
+              {businessToShow.map((match, index) => (
+                <MatchCard key={match.id} match={match} index={index} onSelect={setSelectedMatch} />
+              ))}
+            </div>
+            {hasMoreBusiness && !showAllBusiness && (
+              <div className="text-center mt-6">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowAllBusiness(true)}
+                  className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
+                  data-testid="button-show-more-business"
+                >
+                  더보기 ({categorizedMatches.business.length - INITIAL_SHOW_COUNT}명 더)
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {categorizedMatches.romance.length === 0 && categorizedMatches.friendship.length === 0 && categorizedMatches.business.length === 0 && (
           <div className="text-center text-muted-foreground py-8">
-            아직 70% 이상 궁합이 맞는 프로필이 없습니다.
+            아직 90% 이상 궁합이 맞는 프로필이 없습니다.
           </div>
         )}
 

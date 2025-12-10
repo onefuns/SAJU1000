@@ -248,16 +248,22 @@ export async function registerRoutes(
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, MAX_PER_CATEGORY);
       
-      const otherMatches = allMatches
-        .filter(m => m.relationType !== "Romance" && m.compatibility >= MIN_COMPATIBILITY)
+      const friendshipMatches = allMatches
+        .filter(m => m.relationType === "Friendship" && m.compatibility >= MIN_COMPATIBILITY)
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, MAX_PER_CATEGORY);
+      
+      const businessMatches = allMatches
+        .filter(m => m.relationType === "Business" && m.compatibility >= MIN_COMPATIBILITY)
         .sort((a, b) => b.compatibility - a.compatibility)
         .slice(0, MAX_PER_CATEGORY);
 
       // Return categorized matches
       res.json({
         romance: romanceMatches,
-        other: otherMatches,
-        all: [...romanceMatches, ...otherMatches].sort((a, b) => b.compatibility - a.compatibility)
+        friendship: friendshipMatches,
+        business: businessMatches,
+        all: [...romanceMatches, ...friendshipMatches, ...businessMatches].sort((a, b) => b.compatibility - a.compatibility)
       });
     } catch (error) {
       console.error("Error fetching matches:", error);
