@@ -81,7 +81,7 @@ export function SajuForm() {
       <div className="mb-8 text-center">
         <h2 className="text-3xl font-display text-primary mb-2">운명 분석</h2>
         <p className="text-muted-foreground font-serif text-sm">
-          당신의 생년월일을 입력하여<br/>사주와 천명의 짝을 찾으세요
+          당신의 생년월일을 입력하여<br/>사주천에서 인연을 찾으세요
         </p>
       </div>
 

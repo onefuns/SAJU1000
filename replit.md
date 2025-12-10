@@ -1,8 +1,8 @@
-# Cheon-Myeong (천명) - Saju Matching Application
+# 사주천 - Saju Matching Application
 
 ## Overview
 
-Cheon-Myeong is a Korean Saju (Four Pillars of Destiny) compatibility matching application. The application calculates users' elemental composition based on their birth information and finds compatible matches based on traditional Korean fortune-telling principles. Users input their birth details (name, date, time, calendar type, gender), and the system analyzes their Five Elements distribution (Wood, Fire, Earth, Metal, Water) to determine personality traits and compatibility with other users.
+사주천 is a Korean Saju (Four Pillars of Destiny) compatibility matching application. The application calculates users' elemental composition based on their birth information and finds compatible matches based on traditional Korean fortune-telling principles. Users input their birth details (name, date, time, calendar type, gender), and the system analyzes their Five Elements distribution (Wood, Fire, Earth, Metal, Water) to determine personality traits and compatibility with other users.
 
 ## User Preferences
 
