@@ -142,10 +142,10 @@ function MatchCard({ match, index, onSelect }: { match: MatchProfile; index: num
 function MatchDialog({ match, onClose }: { match: MatchProfile | null; onClose: () => void }) {
   return (
     <Dialog open={!!match} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md bg-card/95 backdrop-blur-lg border-white/10" data-testid="dialog-match-profile">
+      <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto bg-card/95 backdrop-blur-lg border-white/10" data-testid="dialog-match-profile">
         {match && (
           <>
-            <DialogHeader>
+            <DialogHeader className="sticky top-0 bg-card/95 backdrop-blur-lg z-10 pb-2">
               <DialogTitle className="text-2xl font-display text-primary flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
                   <User className="w-6 h-6 text-primary" />
