@@ -20,12 +20,13 @@ export async function registerRoutes(
     try {
       const validatedData = insertProfileSchema.parse(req.body);
 
-      // Calculate Saju (Four Pillars) information
+      // Calculate Saju (Four Pillars) information with advanced analysis
       const sajuAnalysis = calculateSaju(
         validatedData.name,
         validatedData.birthDate,
         validatedData.birthTime,
-        validatedData.calendarType
+        validatedData.calendarType,
+        validatedData.gender
       );
 
       // Calculate zodiac and age from birthDate
@@ -90,7 +91,30 @@ export async function registerRoutes(
       const marriageFortune = getMarriageFortune(profile.mainElement as ElementType, profile.gender, elements, profile.birthDate);
       const tojongBigyeol2026 = get2026TojongBigyeol(profile.mainElement as ElementType, profile.birthDate);
       
-      res.json({ ...profile, zodiacInfo, personality, dailyFortune, lottoNumbers, lifeFortune, marriageFortune, tojongBigyeol2026 });
+      // Get advanced saju analysis (십성, 일지, 충합, 대운)
+      const advancedSaju = calculateSaju(
+        profile.name,
+        profile.birthDate,
+        profile.birthTime,
+        profile.calendarType,
+        profile.gender
+      );
+      
+      res.json({ 
+        ...profile, 
+        zodiacInfo, 
+        personality, 
+        dailyFortune, 
+        lottoNumbers, 
+        lifeFortune, 
+        marriageFortune, 
+        tojongBigyeol2026,
+        fourPillars: advancedSaju.fourPillars,
+        tenGods: advancedSaju.tenGods,
+        dayBranch: advancedSaju.dayBranch,
+        clashHarmony: advancedSaju.clashHarmony,
+        majorLuck: advancedSaju.majorLuck
+      });
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });
@@ -215,15 +239,19 @@ export async function registerRoutes(
       });
 
       // Separate matches by category - only show 90% or higher compatibility (전체 회원 중 90% 이상만)
+      // 카테고리별 최대 20명까지만 표시
       const MIN_COMPATIBILITY = 90;
+      const MAX_PER_CATEGORY = 20;
       
       const romanceMatches = allMatches
         .filter(m => m.relationType === "Romance" && m.compatibility >= MIN_COMPATIBILITY)
-        .sort((a, b) => b.compatibility - a.compatibility);
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, MAX_PER_CATEGORY);
       
       const otherMatches = allMatches
         .filter(m => m.relationType !== "Romance" && m.compatibility >= MIN_COMPATIBILITY)
-        .sort((a, b) => b.compatibility - a.compatibility);
+        .sort((a, b) => b.compatibility - a.compatibility)
+        .slice(0, MAX_PER_CATEGORY);
 
       // Return categorized matches
       res.json({

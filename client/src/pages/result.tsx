@@ -207,6 +207,174 @@ export default function Result() {
           </motion.section>
         )}
 
+        {/* Four Pillars (사주팔자) Section */}
+        {profile.fourPillars && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.32 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-four-pillars-title">
+                <BookOpen className="inline w-8 h-8 mr-2" />
+                사주팔자 (四柱八字)
+              </h3>
+              <p className="text-muted-foreground">
+                년주, 월주, 일주, 시주로 구성된 당신의 사주명식
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-4 rounded-lg bg-card/80 border border-white/10 text-center">
+                <div className="text-xs text-muted-foreground mb-2">년주 (年柱)</div>
+                <div className="text-2xl font-bold text-primary" data-testid="text-year-pillar">
+                  {profile.fourPillars.year.stem.name}{profile.fourPillars.year.branch.name}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">{profile.fourPillars.year.korean}</div>
+              </div>
+              <div className="p-4 rounded-lg bg-card/80 border border-white/10 text-center">
+                <div className="text-xs text-muted-foreground mb-2">월주 (月柱)</div>
+                <div className="text-2xl font-bold text-primary" data-testid="text-month-pillar">
+                  {profile.fourPillars.month.stem.name}{profile.fourPillars.month.branch.name}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">{profile.fourPillars.month.korean}</div>
+              </div>
+              <div className="p-4 rounded-lg bg-card/80 border border-primary/30 text-center">
+                <div className="text-xs text-primary mb-2">일주 (日柱) ★</div>
+                <div className="text-2xl font-bold text-primary" data-testid="text-day-pillar">
+                  {profile.fourPillars.day.stem.name}{profile.fourPillars.day.branch.name}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">{profile.fourPillars.day.korean}</div>
+              </div>
+              {profile.fourPillars.hour ? (
+                <div className="p-4 rounded-lg bg-card/80 border border-white/10 text-center">
+                  <div className="text-xs text-muted-foreground mb-2">시주 (時柱)</div>
+                  <div className="text-2xl font-bold text-primary" data-testid="text-hour-pillar">
+                    {profile.fourPillars.hour.stem.name}{profile.fourPillars.hour.branch.name}
+                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">{profile.fourPillars.hour.korean}</div>
+                </div>
+              ) : (
+                <div className="p-4 rounded-lg bg-card/40 border border-white/5 text-center">
+                  <div className="text-xs text-muted-foreground mb-2">시주 (時柱)</div>
+                  <div className="text-lg text-muted-foreground" data-testid="text-hour-pillar">정보 없음</div>
+                </div>
+              )}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Ten Gods (십성) Section */}
+        {profile.tenGods && profile.tenGods.length > 0 && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.33 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-ten-gods-title">
+                <Star className="inline w-8 h-8 mr-2" />
+                십성 (十星)
+              </h3>
+              <p className="text-muted-foreground">
+                일간(日干)을 기준으로 본 각 천간의 관계
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {profile.tenGods.slice(0, 3).map((god: any, idx: number) => (
+                <div key={idx} className="p-4 rounded-lg bg-card/80 border border-white/10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-lg font-bold text-primary">{god.name}</span>
+                    <span className="text-sm text-muted-foreground">({god.korean})</span>
+                  </div>
+                  <p className="text-sm text-foreground/80">{god.description}</p>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Clash and Harmony (충합) Section */}
+        {profile.clashHarmony && profile.clashHarmony.length > 0 && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.34 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-clash-harmony-title">
+                <Activity className="inline w-8 h-8 mr-2" />
+                충합 (沖合)
+              </h3>
+              <p className="text-muted-foreground">
+                지지(地支) 간의 충과 합 관계
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {profile.clashHarmony.map((item: any, idx: number) => (
+                <div key={idx} className={`p-4 rounded-lg border ${item.type === 'clash' ? 'bg-red-500/10 border-red-500/20' : 'bg-green-500/10 border-green-500/20'}`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    {item.type === 'clash' ? (
+                      <AlertTriangle className="w-5 h-5 text-red-400" />
+                    ) : (
+                      <Heart className="w-5 h-5 text-green-400" />
+                    )}
+                    <span className={`font-bold ${item.type === 'clash' ? 'text-red-400' : 'text-green-400'}`}>
+                      {item.korean}
+                    </span>
+                  </div>
+                  <p className="text-sm text-foreground/80">{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Major Luck (대운) Section */}
+        {profile.majorLuck && profile.majorLuck.length > 0 && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.345 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-major-luck-title">
+                <TrendingUp className="inline w-8 h-8 mr-2" />
+                대운 (大運)
+              </h3>
+              <p className="text-muted-foreground">
+                10년 단위로 바뀌는 인생의 큰 흐름
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {profile.majorLuck.map((luck: any, idx: number) => {
+                const elementColors: Record<string, string> = {
+                  Wood: "text-green-400 border-green-500/30 bg-green-500/10",
+                  Fire: "text-red-400 border-red-500/30 bg-red-500/10",
+                  Earth: "text-yellow-400 border-yellow-500/30 bg-yellow-500/10",
+                  Metal: "text-gray-300 border-gray-500/30 bg-gray-500/10",
+                  Water: "text-blue-400 border-blue-500/30 bg-blue-500/10"
+                };
+                const colorClass = elementColors[luck.element] || "text-primary border-white/10 bg-card/80";
+                return (
+                  <div key={idx} className={`p-3 rounded-lg border ${colorClass}`}>
+                    <div className="text-xs text-muted-foreground mb-1">{luck.age}</div>
+                    <div className="text-lg font-bold">{luck.stem}{luck.branch}</div>
+                    <div className="text-xs mt-1">{luck.description}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.section>
+        )}
+
         {/* Life Fortune Section */}
         {profile.lifeFortune && (
           <motion.section 

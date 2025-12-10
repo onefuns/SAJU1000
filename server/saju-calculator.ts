@@ -40,12 +40,49 @@ export interface ElementDistribution {
   water: number;
 }
 
+export interface TenGod {
+  name: string;
+  korean: string;
+  description: string;
+}
+
+export interface FourPillar {
+  stem: { name: string; element: ElementType };
+  branch: { name: string; element: ElementType };
+  korean: string;
+}
+
+export interface MajorLuck {
+  age: string;
+  element: ElementType;
+  stem: string;
+  branch: string;
+  description: string;
+}
+
+export interface ClashHarmony {
+  type: "clash" | "harmony" | "punishment";
+  branches: string[];
+  korean: string;
+  description: string;
+}
+
 export interface SajuAnalysis {
   elements: ElementDistribution;
   mainElement: ElementType;
   weakness: ElementType;
   luckyColor: string;
   luckyDirection: string;
+  fourPillars?: {
+    year: FourPillar;
+    month: FourPillar;
+    day: FourPillar;
+    hour?: FourPillar;
+  };
+  tenGods?: TenGod[];
+  dayBranch?: { name: string; korean: string; element: ElementType };
+  clashHarmony?: ClashHarmony[];
+  majorLuck?: MajorLuck[];
 }
 
 // Simple hash function for deterministic pseudo-random generation
@@ -105,6 +142,175 @@ const earthlyBranches: { name: string; element: ElementType; hiddenStems: { elem
   { name: "戌", element: "Earth", hiddenStems: [{ element: "Earth", weight: 5 }, { element: "Metal", weight: 3 }, { element: "Fire", weight: 2 }] },  // 술: 戊土, 辛金, 丁火
   { name: "亥", element: "Water", hiddenStems: [{ element: "Water", weight: 7 }, { element: "Wood", weight: 3 }] },  // 해: 壬水, 甲木
 ];
+
+// Korean names for earthly branches
+const branchKorean: Record<string, string> = {
+  "子": "자(子)", "丑": "축(丑)", "寅": "인(寅)", "卯": "묘(卯)",
+  "辰": "진(辰)", "巳": "사(巳)", "午": "오(午)", "未": "미(未)",
+  "申": "신(申)", "酉": "유(酉)", "戌": "술(戌)", "亥": "해(亥)"
+};
+
+// Korean names for heavenly stems
+const stemKorean: Record<string, string> = {
+  "甲": "갑(甲)", "乙": "을(乙)", "丙": "병(丙)", "丁": "정(丁)",
+  "戊": "무(戊)", "己": "기(己)", "庚": "경(庚)", "辛": "신(辛)",
+  "壬": "임(壬)", "癸": "계(癸)"
+};
+
+// Ten Gods (십성) calculation based on relationship between day stem and other stems
+const tenGodsData: { name: string; korean: string; description: string }[] = [
+  { name: "비견", korean: "比肩", description: "나와 같은 기운, 형제자매의 인연, 경쟁심과 자존심이 강함" },
+  { name: "겁재", korean: "劫財", description: "나와 같은 기운의 음양 반대, 승부욕이 강하고 대인관계 활발" },
+  { name: "식신", korean: "食神", description: "내가 생하는 기운, 여유롭고 낙천적, 예술적 재능" },
+  { name: "상관", korean: "傷官", description: "내가 생하는 기운의 음양 반대, 표현력이 뛰어나고 비판적" },
+  { name: "편재", korean: "偏財", description: "내가 극하는 기운, 재물운과 사업수완이 좋음" },
+  { name: "정재", korean: "正財", description: "내가 극하는 기운의 음양 반대, 꾸준한 재물운, 성실함" },
+  { name: "편관", korean: "偏官", description: "나를 극하는 기운, 리더십과 권위, 카리스마" },
+  { name: "정관", korean: "正官", description: "나를 극하는 기운의 음양 반대, 명예와 직장운, 책임감" },
+  { name: "편인", korean: "偏印", description: "나를 생하는 기운, 학문과 지혜, 독창적 사고" },
+  { name: "정인", korean: "正印", description: "나를 생하는 기운의 음양 반대, 인자하고 학문적, 모성애" }
+];
+
+// Calculate Ten God based on day stem element and target stem element
+function calculateTenGod(dayStemIdx: number, targetStemIdx: number): TenGod {
+  const dayElement = heavenlyStems[dayStemIdx].element;
+  const targetElement = heavenlyStems[targetStemIdx].element;
+  const dayYinYang = dayStemIdx % 2; // 0 = 양, 1 = 음
+  const targetYinYang = targetStemIdx % 2;
+  const sameYinYang = dayYinYang === targetYinYang;
+
+  const elementOrder: ElementType[] = ["Wood", "Fire", "Earth", "Metal", "Water"];
+  const dayIdx = elementOrder.indexOf(dayElement);
+  const targetIdx = elementOrder.indexOf(targetElement);
+  const diff = (targetIdx - dayIdx + 5) % 5;
+
+  let godIdx = 0;
+  switch (diff) {
+    case 0: godIdx = sameYinYang ? 0 : 1; break; // 비견/겁재
+    case 1: godIdx = sameYinYang ? 2 : 3; break; // 식신/상관
+    case 2: godIdx = sameYinYang ? 4 : 5; break; // 편재/정재
+    case 3: godIdx = sameYinYang ? 6 : 7; break; // 편관/정관
+    case 4: godIdx = sameYinYang ? 8 : 9; break; // 편인/정인
+  }
+  return tenGodsData[godIdx];
+}
+
+// Clash (충) relationships between earthly branches
+const clashPairs: [number, number, string][] = [
+  [0, 6, "자오충(子午沖)"], // 子-午
+  [1, 7, "축미충(丑未沖)"], // 丑-未
+  [2, 8, "인신충(寅申沖)"], // 寅-申
+  [3, 9, "묘유충(卯酉沖)"], // 卯-酉
+  [4, 10, "진술충(辰戌沖)"], // 辰-戌
+  [5, 11, "사해충(巳亥沖)"], // 巳-亥
+];
+
+// Harmony (합) relationships - 삼합 (Three Harmony)
+const harmonyTriples: [number, number, number, string, ElementType][] = [
+  [8, 0, 4, "신자진 수국(申子辰 水局)", "Water"],   // 申-子-辰
+  [2, 6, 10, "인오술 화국(寅午戌 火局)", "Fire"],   // 寅-午-戌
+  [5, 9, 1, "사유축 금국(巳酉丑 金局)", "Metal"],   // 巳-酉-丑
+  [11, 3, 7, "해묘미 목국(亥卯未 木局)", "Wood"],   // 亥-卯-未
+];
+
+// 육합 (Six Harmony)
+const sixHarmonyPairs: [number, number, string, ElementType][] = [
+  [0, 1, "자축합 토(子丑合 土)", "Earth"],
+  [2, 11, "인해합 목(寅亥合 木)", "Wood"],
+  [3, 10, "묘술합 화(卯戌合 火)", "Fire"],
+  [4, 9, "진유합 금(辰酉合 金)", "Metal"],
+  [5, 8, "사신합 수(巳申合 水)", "Water"],
+  [6, 7, "오미합 화(午未合 火)", "Fire"],
+];
+
+// Calculate clash and harmony in chart
+function calculateClashHarmony(branches: number[]): ClashHarmony[] {
+  const results: ClashHarmony[] = [];
+
+  // Check for clashes
+  for (const [b1, b2, korean] of clashPairs) {
+    if (branches.includes(b1) && branches.includes(b2)) {
+      results.push({
+        type: "clash",
+        branches: [earthlyBranches[b1].name, earthlyBranches[b2].name],
+        korean,
+        description: "충(沖)은 변화와 갈등의 에너지로, 삶에 역동성을 가져옵니다"
+      });
+    }
+  }
+
+  // Check for six harmony
+  for (const [b1, b2, korean] of sixHarmonyPairs) {
+    if (branches.includes(b1) && branches.includes(b2)) {
+      results.push({
+        type: "harmony",
+        branches: [earthlyBranches[b1].name, earthlyBranches[b2].name],
+        korean,
+        description: "육합(六合)은 조화와 협력의 에너지로, 좋은 인연을 만듭니다"
+      });
+    }
+  }
+
+  // Check for three harmony
+  for (const [b1, b2, b3, korean] of harmonyTriples) {
+    const count = [b1, b2, b3].filter(b => branches.includes(b)).length;
+    if (count >= 2) {
+      results.push({
+        type: "harmony",
+        branches: [b1, b2, b3].filter(b => branches.includes(b)).map(b => earthlyBranches[b].name),
+        korean: count === 3 ? korean : korean.replace(")", " 반합)"),
+        description: count === 3 ? "삼합(三合)은 강력한 조화의 에너지입니다" : "반합(半合)은 조화를 향한 잠재력입니다"
+      });
+    }
+  }
+
+  return results;
+}
+
+// Calculate Major Luck (대운)
+function calculateMajorLuck(yearStemIdx: number, monthStemIdx: number, monthBranchIdx: number, gender: string): MajorLuck[] {
+  const results: MajorLuck[] = [];
+  const yearYinYang = yearStemIdx % 2; // 0 = 양, 1 = 음
+  const isMale = gender?.toLowerCase() === "male";
+  
+  // 순행/역행 결정: 양남음녀는 순행, 음남양녀는 역행
+  const forward = (yearYinYang === 0 && isMale) || (yearYinYang === 1 && !isMale);
+  
+  let currentStem = monthStemIdx;
+  let currentBranch = monthBranchIdx;
+  
+  const luckDescriptions: Record<ElementType, string> = {
+    Wood: "성장과 새로운 시작의 시기",
+    Fire: "열정과 성취의 시기",
+    Earth: "안정과 결실의 시기",
+    Metal: "결단과 변화의 시기",
+    Water: "지혜와 준비의 시기"
+  };
+
+  for (let i = 0; i < 8; i++) {
+    if (forward) {
+      currentStem = (currentStem + 1) % 10;
+      currentBranch = (currentBranch + 1) % 12;
+    } else {
+      currentStem = (currentStem - 1 + 10) % 10;
+      currentBranch = (currentBranch - 1 + 12) % 12;
+    }
+    
+    const startAge = (i + 1) * 10;
+    const endAge = startAge + 9;
+    const element = heavenlyStems[currentStem].element;
+    
+    results.push({
+      age: `${startAge}-${endAge}세`,
+      element,
+      stem: heavenlyStems[currentStem].name,
+      branch: earthlyBranches[currentBranch].name,
+      description: luckDescriptions[element]
+    });
+  }
+  
+  return results;
+}
 
 // Map birth time to earthly branch index
 const birthTimeToIndex: Record<string, number> = {
@@ -215,7 +421,8 @@ export function calculateSaju(
   name: string,
   birthDate: string,
   birthTime: string,
-  calendarType: string
+  calendarType: string,
+  gender?: string
 ): SajuAnalysis {
   const date = new Date(birthDate);
   let year = date.getFullYear();
@@ -300,12 +507,68 @@ export function calculateSaju(
   const weakIdx = elementValues.indexOf(minVal);
   const weakness = elementTypes[weakIdx];
 
+  // Build Four Pillars structure
+  const fourPillars = {
+    year: {
+      stem: { name: heavenlyStems[yearStemIdx].name, element: heavenlyStems[yearStemIdx].element },
+      branch: { name: earthlyBranches[yearBranchIdx].name, element: earthlyBranches[yearBranchIdx].element },
+      korean: `${stemKorean[heavenlyStems[yearStemIdx].name]} ${branchKorean[earthlyBranches[yearBranchIdx].name]}`
+    },
+    month: {
+      stem: { name: heavenlyStems[monthStemIdx].name, element: heavenlyStems[monthStemIdx].element },
+      branch: { name: earthlyBranches[monthBranchIdx].name, element: earthlyBranches[monthBranchIdx].element },
+      korean: `${stemKorean[heavenlyStems[monthStemIdx].name]} ${branchKorean[earthlyBranches[monthBranchIdx].name]}`
+    },
+    day: {
+      stem: { name: heavenlyStems[dayStemIdx].name, element: heavenlyStems[dayStemIdx].element },
+      branch: { name: earthlyBranches[dayBranchIdx].name, element: earthlyBranches[dayBranchIdx].element },
+      korean: `${stemKorean[heavenlyStems[dayStemIdx].name]} ${branchKorean[earthlyBranches[dayBranchIdx].name]}`
+    },
+    ...(hourStemIdx >= 0 && hourBranchIdx >= 0 ? {
+      hour: {
+        stem: { name: heavenlyStems[hourStemIdx].name, element: heavenlyStems[hourStemIdx].element },
+        branch: { name: earthlyBranches[hourBranchIdx].name, element: earthlyBranches[hourBranchIdx].element },
+        korean: `${stemKorean[heavenlyStems[hourStemIdx].name]} ${branchKorean[earthlyBranches[hourBranchIdx].name]}`
+      }
+    } : {})
+  };
+
+  // Calculate Ten Gods for each pillar
+  const tenGods: TenGod[] = [
+    calculateTenGod(dayStemIdx, yearStemIdx),
+    calculateTenGod(dayStemIdx, monthStemIdx),
+    calculateTenGod(dayStemIdx, dayStemIdx),
+  ];
+  if (hourStemIdx >= 0) {
+    tenGods.push(calculateTenGod(dayStemIdx, hourStemIdx));
+  }
+
+  // Day Branch info
+  const dayBranch = {
+    name: earthlyBranches[dayBranchIdx].name,
+    korean: branchKorean[earthlyBranches[dayBranchIdx].name],
+    element: earthlyBranches[dayBranchIdx].element
+  };
+
+  // Calculate Clash and Harmony
+  const branches = [yearBranchIdx, monthBranchIdx, dayBranchIdx];
+  if (hourBranchIdx >= 0) branches.push(hourBranchIdx);
+  const clashHarmony = calculateClashHarmony(branches);
+
+  // Calculate Major Luck (대운)
+  const majorLuck = gender ? calculateMajorLuck(yearStemIdx, monthStemIdx, monthBranchIdx, gender) : [];
+
   return {
     elements,
     mainElement,
     weakness,
     luckyColor: elementColors[weakness],
     luckyDirection: elementDirections[weakness],
+    fourPillars,
+    tenGods,
+    dayBranch,
+    clashHarmony,
+    majorLuck
   };
 }
 
