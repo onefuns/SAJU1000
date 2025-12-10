@@ -5,6 +5,15 @@ import { insertProfileSchema } from "@shared/schema";
 import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, ElementType, ElementDistribution } from "./saju-calculator";
 import { z } from "zod";
 
+// 상생 (Generative cycles) - used for business compatibility
+const generativeCycles: Record<string, string> = {
+  Wood: "Fire",   // 목생화
+  Fire: "Earth",  // 화생토
+  Earth: "Metal", // 토생금
+  Metal: "Water", // 금생수
+  Water: "Wood",  // 수생목
+};
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -194,9 +203,21 @@ export async function registerRoutes(
             (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness)) {
           relationType = "Romance";
         }
-        // Business: stable earth/metal combinations (any gender)
-        else if ((userProfile.mainElement === "Earth" || userProfile.mainElement === "Metal") &&
-                 (profile.mainElement === "Earth" || profile.mainElement === "Metal")) {
+        // Business: productive element combinations (상생 관계) or stable combinations
+        // 목생화, 화생토, 토생금, 금생수, 수생목 - generative cycles good for business
+        else if (
+          // Earth/Metal stability combinations
+          ((userProfile.mainElement === "Earth" || userProfile.mainElement === "Metal") &&
+           (profile.mainElement === "Earth" || profile.mainElement === "Metal")) ||
+          // Water/Metal precision and strategy
+          ((userProfile.mainElement === "Water" || userProfile.mainElement === "Metal") &&
+           (profile.mainElement === "Water" || profile.mainElement === "Metal")) ||
+          // Same element = mutual understanding in work
+          (userProfile.mainElement === profile.mainElement) ||
+          // Generative cycle - one helps the other grow (상생)
+          (generativeCycles[userProfile.mainElement as keyof typeof generativeCycles] === profile.mainElement) ||
+          (generativeCycles[profile.mainElement as keyof typeof generativeCycles] === userProfile.mainElement)
+        ) {
           relationType = "Business";
         }
 
