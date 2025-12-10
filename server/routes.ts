@@ -106,8 +106,8 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Profile not found" });
       }
 
-      // Get other profiles to match with
-      const otherProfiles = await storage.getRecentProfiles(20, req.params.id);
+      // Get ALL profiles to match with (전체 회원에서 매칭)
+      const otherProfiles = await storage.getAllProfiles(req.params.id);
 
       // Deduplicate by name + birthDate + birthTime (keep the most recent entry)
       const uniqueProfiles = otherProfiles.reduce((acc, profile) => {
@@ -214,8 +214,8 @@ export async function registerRoutes(
         };
       });
 
-      // Separate matches by category - only show 70% or higher compatibility
-      const MIN_COMPATIBILITY = 70;
+      // Separate matches by category - only show 90% or higher compatibility (전체 회원 중 90% 이상만)
+      const MIN_COMPATIBILITY = 90;
       
       const romanceMatches = allMatches
         .filter(m => m.relationType === "Romance" && m.compatibility >= MIN_COMPATIBILITY)
