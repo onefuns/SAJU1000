@@ -209,7 +209,25 @@ export async function registerRoutes(
         return (g1 === "male" && g2 === "female") || (g1 === "female" && g2 === "male");
       };
       
+      // Calculate full saju for user (including dayBranch for compatibility analysis)
+      const userFullSaju = calculateSaju(
+        userProfile.name,
+        userProfile.birthDate,
+        userProfile.birthTime,
+        userProfile.calendarType,
+        userProfile.gender
+      );
+      
       const allMatches = deduplicatedProfiles.map(profile => {
+        // Calculate full saju for profile (including dayBranch)
+        const profileFullSaju = calculateSaju(
+          profile.name,
+          profile.birthDate,
+          profile.birthTime,
+          profile.calendarType,
+          profile.gender
+        );
+        
         const profileSaju = {
           elements: {
             wood: profile.wood,
@@ -222,6 +240,9 @@ export async function registerRoutes(
           weakness: profile.weakness as any,
           luckyColor: profile.luckyColor,
           luckyDirection: profile.luckyDirection,
+          dayBranch: profileFullSaju.dayBranch,
+          fourPillars: profileFullSaju.fourPillars,
+          tenGods: profileFullSaju.tenGods,
         };
 
         // Determine relation type based on gender, elements, and Ten Gods (십성)
@@ -267,16 +288,24 @@ export async function registerRoutes(
           }
         }
 
-        const compatibility = calculateCompatibility(userSaju, profileSaju, relationType);
+        // Use full saju for compatibility calculation (includes dayBranch, tenGods, etc.)
+        const userSajuWithDayBranch = {
+          ...userSaju,
+          dayBranch: userFullSaju.dayBranch,
+          fourPillars: userFullSaju.fourPillars,
+          tenGods: userFullSaju.tenGods,
+        };
+        
+        const compatibility = calculateCompatibility(userSajuWithDayBranch, profileSaju, relationType);
 
         // Use stored zodiac/age from DB, calculate zodiacInfo for full details
         const zodiacInfo = calculateZodiac(profile.birthDate);
         
-        // Get detailed compatibility reasons
+        // Get detailed compatibility reasons (with full saju data for dayBranch analysis)
         const compatibilityReasons = getCompatibilityReasons(
           userProfile.name,
           profile.name,
-          userSaju,
+          userSajuWithDayBranch,
           profileSaju,
           relationType
         );
