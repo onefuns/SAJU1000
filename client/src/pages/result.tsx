@@ -2,6 +2,7 @@ import { useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
+import { AdSense } from "@/components/adsense";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Leaf, Sun, Wind, Snowflake, AlertTriangle } from "lucide-react";
 import { useState } from "react";
@@ -727,6 +728,9 @@ export default function Result() {
           </motion.section>
         )}
 
+        {/* Ad before matches */}
+        <AdSense className="rounded-lg overflow-hidden max-w-2xl mx-auto" />
+
         {/* Matches Section */}
         <section className="space-y-8">
           <div className="text-center space-y-2">
@@ -845,12 +849,7 @@ export default function Result() {
           transition={{ delay: 1 }}
           className="pt-8"
         >
-          <ins className="adsbygoogle"
-            style={{ display: 'block' }}
-            data-ad-client="ca-pub-2168017604559199"
-            data-ad-slot="auto"
-            data-ad-format="auto"
-            data-full-width-responsive="true"></ins>
+          <AdSense className="rounded-lg overflow-hidden" />
         </motion.section>
       </div>
     </div>
