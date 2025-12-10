@@ -5,7 +5,7 @@ import { insertProfileSchema } from "@shared/schema";
 import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, ElementType, ElementDistribution } from "./saju-calculator";
 import { z } from "zod";
 
-// 상생 (Generative cycles) - used for business compatibility
+// 상생 (Generative cycles)
 const generativeCycles: Record<string, string> = {
   Wood: "Fire",   // 목생화
   Fire: "Earth",  // 화생토
@@ -13,6 +13,35 @@ const generativeCycles: Record<string, string> = {
   Metal: "Water", // 금생수
   Water: "Wood",  // 수생목
 };
+
+// 오행별 궁합 카테고리
+// 친구 궁합: 목/화 (성장, 창의, 활력) - 비겁, 식상과 어울림
+// 비즈니스 궁합: 토/금/수 (안정, 결단, 지혜) - 재성, 관성과 어울림
+const friendshipElements = ["Wood", "Fire"];
+const businessElements = ["Earth", "Metal", "Water"];
+
+// 십성 기반 궁합 판단
+// 비겁(비견, 겁재) + 식상(식신, 상관) = 친구 궁합
+// 재성(편재, 정재) + 관성(편관, 정관) = 비즈니스 궁합
+function getTenGodCategory(mainElement1: string, mainElement2: string): "friendship" | "business" | "neutral" {
+  const elementOrder = ["Wood", "Fire", "Earth", "Metal", "Water"];
+  const idx1 = elementOrder.indexOf(mainElement1);
+  const idx2 = elementOrder.indexOf(mainElement2);
+  
+  if (idx1 === -1 || idx2 === -1) return "neutral";
+  
+  const diff = (idx2 - idx1 + 5) % 5;
+  
+  // diff 0: 비겁 (같은 원소) - 친구
+  // diff 1: 식상 (내가 생함) - 친구
+  // diff 2: 재성 (내가 극함) - 비즈니스
+  // diff 3: 관성 (나를 극함) - 비즈니스
+  // diff 4: 인성 (나를 생함) - 중립 (친구/비즈니스 둘 다 가능)
+  
+  if (diff === 0 || diff === 1) return "friendship";
+  if (diff === 2 || diff === 3) return "business";
+  return "neutral"; // 인성은 중립
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -195,30 +224,47 @@ export async function registerRoutes(
           luckyDirection: profile.luckyDirection,
         };
 
-        // Determine relation type based on gender and elements
+        // Determine relation type based on gender, elements, and Ten Gods (십성)
         let relationType: "Romance" | "Business" | "Friendship" = "Friendship";
         
-        // Romance: only for opposite gender with complementary elements
+        // Get Ten Gods category based on element relationship
+        const tenGodCategory = getTenGodCategory(userProfile.mainElement, profile.mainElement);
+        
+        // Check if elements are friendship or business oriented
+        const userIsFriendshipElement = friendshipElements.includes(userProfile.mainElement);
+        const profileIsFriendshipElement = friendshipElements.includes(profile.mainElement);
+        const userIsBusinessElement = businessElements.includes(userProfile.mainElement);
+        const profileIsBusinessElement = businessElements.includes(profile.mainElement);
+        
+        // Romance: only for opposite gender with complementary elements (weakness matching)
         if (isOppositeGender(userProfile.gender, profile.gender) &&
             (userProfile.weakness === profile.mainElement || userProfile.mainElement === profile.weakness)) {
           relationType = "Romance";
         }
-        // Business: productive element combinations (상생 관계) or stable combinations
-        // 목생화, 화생토, 토생금, 금생수, 수생목 - generative cycles good for business
+        // Business: 재성/관성 관계 (내가 극하거나, 나를 극하는 관계) + 토/금/수 원소
+        // 안정적이고 실용적인 협력 관계
         else if (
-          // Earth/Metal stability combinations
-          ((userProfile.mainElement === "Earth" || userProfile.mainElement === "Metal") &&
-           (profile.mainElement === "Earth" || profile.mainElement === "Metal")) ||
-          // Water/Metal precision and strategy
-          ((userProfile.mainElement === "Water" || userProfile.mainElement === "Metal") &&
-           (profile.mainElement === "Water" || profile.mainElement === "Metal")) ||
-          // Same element = mutual understanding in work
-          (userProfile.mainElement === profile.mainElement) ||
-          // Generative cycle - one helps the other grow (상생)
-          (generativeCycles[userProfile.mainElement as keyof typeof generativeCycles] === profile.mainElement) ||
-          (generativeCycles[profile.mainElement as keyof typeof generativeCycles] === userProfile.mainElement)
+          tenGodCategory === "business" ||
+          (userIsBusinessElement && profileIsBusinessElement)
         ) {
           relationType = "Business";
+        }
+        // Friendship: 비겁/식상 관계 (같은 원소이거나, 내가 생하는 관계) + 목/화 원소
+        // 성장하고 창의적인 우정 관계
+        else if (
+          tenGodCategory === "friendship" ||
+          (userIsFriendshipElement && profileIsFriendshipElement)
+        ) {
+          relationType = "Friendship";
+        }
+        // Neutral (인성): 오행에 따라 결정
+        else if (tenGodCategory === "neutral") {
+          // 둘 다 비즈니스 원소면 비즈니스, 아니면 친구
+          if (userIsBusinessElement || profileIsBusinessElement) {
+            relationType = "Business";
+          } else {
+            relationType = "Friendship";
+          }
         }
 
         const compatibility = calculateCompatibility(userSaju, profileSaju, relationType);
