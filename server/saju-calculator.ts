@@ -360,6 +360,76 @@ export function calculateCompatibility(
   return Math.min(100, Math.max(0, Math.round(score)));
 }
 
+const elementKorean: Record<ElementType, string> = {
+  Wood: "목(木)",
+  Fire: "화(火)",
+  Earth: "토(土)",
+  Metal: "금(金)",
+  Water: "수(水)"
+};
+
+const generativeCycleDescriptions: Record<ElementType, { generates: ElementType; description: string }> = {
+  Wood: { generates: "Fire", description: "목(木)이 화(火)를 생하여 열정을 불러일으킵니다" },
+  Fire: { generates: "Earth", description: "화(火)가 토(土)를 생하여 안정감을 줍니다" },
+  Earth: { generates: "Metal", description: "토(土)가 금(金)을 생하여 결단력을 키워줍니다" },
+  Metal: { generates: "Water", description: "금(金)이 수(水)를 생하여 지혜를 더해줍니다" },
+  Water: { generates: "Wood", description: "수(水)가 목(木)을 생하여 성장을 도와줍니다" }
+};
+
+export function getCompatibilityReasons(
+  myName: string,
+  partnerName: string,
+  myAnalysis: SajuAnalysis,
+  partnerAnalysis: SajuAnalysis,
+  relationType: "Romance" | "Business" | "Friendship"
+): string[] {
+  const reasons: string[] = [];
+  
+  const generativeCycles: Record<ElementType, ElementType> = {
+    Wood: "Fire",
+    Fire: "Earth", 
+    Earth: "Metal",
+    Metal: "Water",
+    Water: "Wood"
+  };
+
+  if (myAnalysis.weakness === partnerAnalysis.mainElement) {
+    reasons.push(`${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]} 기운이 ${myName}님에게 부족한 ${elementKorean[myAnalysis.weakness]} 기운을 보완해줍니다. 함께하면 더욱 균형잡힌 에너지를 얻을 수 있어요!`);
+  }
+  
+  if (partnerAnalysis.weakness === myAnalysis.mainElement) {
+    reasons.push(`${myName}님의 ${elementKorean[myAnalysis.mainElement]} 기운이 ${partnerName}님에게 부족한 ${elementKorean[partnerAnalysis.weakness]} 기운을 채워줍니다. 서로에게 좋은 영향을 주는 관계예요!`);
+  }
+
+  if (generativeCycles[myAnalysis.mainElement] === partnerAnalysis.mainElement) {
+    const desc = generativeCycleDescriptions[myAnalysis.mainElement];
+    reasons.push(`${myName}님의 ${elementKorean[myAnalysis.mainElement]}이(가) ${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]}을(를) 생(生)합니다. ${desc.description}.`);
+  }
+  
+  if (generativeCycles[partnerAnalysis.mainElement] === myAnalysis.mainElement) {
+    const desc = generativeCycleDescriptions[partnerAnalysis.mainElement];
+    reasons.push(`${partnerName}님의 ${elementKorean[partnerAnalysis.mainElement]}이(가) ${myName}님의 ${elementKorean[myAnalysis.mainElement]}을(를) 생(生)합니다. ${desc.description}.`);
+  }
+
+  if (relationType === "Romance") {
+    if (myAnalysis.mainElement !== partnerAnalysis.mainElement) {
+      reasons.push(`서로 다른 오행의 기운(${elementKorean[myAnalysis.mainElement]} ↔ ${elementKorean[partnerAnalysis.mainElement]})을 가져 서로에게 새로운 시각과 자극을 줄 수 있어요. 연애에서 좋은 케미를 만들어요!`);
+    }
+  }
+
+  if (relationType === "Friendship" || relationType === "Business") {
+    if (myAnalysis.mainElement === partnerAnalysis.mainElement) {
+      reasons.push(`같은 ${elementKorean[myAnalysis.mainElement]} 기운을 가져 서로를 잘 이해하고 공감할 수 있어요. ${relationType === "Business" ? "업무 협력" : "우정"}에 좋은 조합이에요!`);
+    }
+  }
+
+  if (reasons.length === 0) {
+    reasons.push(`두 분의 오행 조합이 자연스럽게 어우러져 좋은 궁합을 보여요. 서로 존중하며 관계를 발전시켜 나가세요!`);
+  }
+
+  return reasons;
+}
+
 function calculateElementSimilarity(e1: ElementDistribution, e2: ElementDistribution): number {
   const diff = Math.abs(e1.wood - e2.wood) +
                Math.abs(e1.fire - e2.fire) +

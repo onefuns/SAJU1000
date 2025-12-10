@@ -21,6 +21,7 @@ interface MatchProfile {
   age: number;
   zodiac: ZodiacInfo;
   compatibility: number;
+  compatibilityReasons?: string[];
   relationType: "Romance" | "Business" | "Friendship";
   mainElement: string;
   weakness: string;
@@ -239,6 +240,22 @@ function MatchDialog({ match, onClose }: { match: MatchProfile | null; onClose: 
                   궁합도 {match.compatibility}%
                 </Badge>
               </div>
+
+              {match.compatibilityReasons && match.compatibilityReasons.length > 0 && (
+                <div className="p-4 rounded-lg bg-gradient-to-br from-primary/10 to-pink-500/10 border border-primary/20 mt-4">
+                  <div className="text-sm font-medium text-primary mb-3 flex items-center gap-2">
+                    <Heart className="w-4 h-4" /> 이 분과 잘 맞는 이유
+                  </div>
+                  <ul className="space-y-2" data-testid="dialog-compatibility-reasons">
+                    {match.compatibilityReasons.map((reason, idx) => (
+                      <li key={idx} className="text-sm text-foreground/80 flex items-start gap-2">
+                        <Sparkles className="w-3 h-3 text-primary mt-1 shrink-0" />
+                        <span>{reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </>
         )}
@@ -504,6 +521,22 @@ export function MatchList({ matches }: MatchListProps) {
                     궁합도 {selectedMatch.compatibility}%
                   </Badge>
                 </div>
+
+                {selectedMatch.compatibilityReasons && selectedMatch.compatibilityReasons.length > 0 && (
+                  <div className="p-4 rounded-lg bg-gradient-to-br from-primary/10 to-pink-500/10 border border-primary/20 mt-4">
+                    <div className="text-sm font-medium text-primary mb-3 flex items-center gap-2">
+                      <Heart className="w-4 h-4" /> 이 분과 잘 맞는 이유
+                    </div>
+                    <ul className="space-y-2" data-testid="dialog-compatibility-reasons">
+                      {selectedMatch.compatibilityReasons.map((reason, idx) => (
+                        <li key={idx} className="text-sm text-foreground/80 flex items-start gap-2">
+                          <Sparkles className="w-3 h-3 text-primary mt-1 shrink-0" />
+                          <span>{reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </>
           )}

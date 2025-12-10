@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, ElementType, ElementDistribution } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, ElementType, ElementDistribution } from "./saju-calculator";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -181,6 +181,15 @@ export async function registerRoutes(
         // Use stored zodiac/age from DB, calculate zodiacInfo for full details
         const zodiacInfo = calculateZodiac(profile.birthDate);
         
+        // Get detailed compatibility reasons
+        const compatibilityReasons = getCompatibilityReasons(
+          userProfile.name,
+          profile.name,
+          userSaju,
+          profileSaju,
+          relationType
+        );
+        
         return {
           id: profile.id,
           name: profile.name,
@@ -190,6 +199,7 @@ export async function registerRoutes(
           age: profile.age,
           zodiac: zodiacInfo,
           compatibility,
+          compatibilityReasons,
           relationType,
           mainElement: profile.mainElement,
           weakness: profile.weakness,
