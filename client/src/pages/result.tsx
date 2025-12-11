@@ -701,7 +701,7 @@ export default function Result() {
                 <div className="pt-4 border-t border-white/10">
                   <div className="text-center mb-4">
                     <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2 justify-center">
-                      <Ticket className="w-4 h-4" /> 오늘의 로또 645 추천 번호
+                      <Ticket className="w-4 h-4" /> 오늘의 행운의 로또 645 추천 번호
                     </div>
                     <p className="text-xs text-muted-foreground">
                       행운의 숫자가 포함되었습니다
