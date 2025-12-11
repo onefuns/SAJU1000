@@ -704,19 +704,27 @@ export default function Result() {
                       <Ticket className="w-4 h-4" /> 오늘의 로또 645 추천 번호
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      당신의 사주를 기반으로 매일 새롭게 생성됩니다
+                      행운의 숫자 {profile.dailyFortune.luckyNumber}이(가) 포함된 번호가 있습니다
                     </p>
                   </div>
                   <div className="flex justify-center gap-2 flex-wrap" data-testid="lotto-numbers">
-                    {profile.lottoNumbers.map((num: number, idx: number) => (
-                      <div 
-                        key={idx}
-                        className="w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-400"
-                        data-testid={`lotto-number-${idx}`}
-                      >
-                        {num}
-                      </div>
-                    ))}
+                    {profile.lottoNumbers.map((num: number, idx: number) => {
+                      const luckyDigit = profile.dailyFortune.luckyNumber.toString();
+                      const containsLucky = num.toString().includes(luckyDigit);
+                      return (
+                        <div 
+                          key={idx}
+                          className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${
+                            containsLucky
+                              ? 'bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-background'
+                              : 'bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-400'
+                          }`}
+                          data-testid={`lotto-number-${idx}`}
+                        >
+                          {num}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
