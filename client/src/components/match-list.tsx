@@ -270,7 +270,8 @@ export function MatchList({ matches }: MatchListProps) {
   const [showAllRomance, setShowAllRomance] = useState(false);
   const [showAllFriendship, setShowAllFriendship] = useState(false);
   const [showAllBusiness, setShowAllBusiness] = useState(false);
-  const INITIAL_SHOW_COUNT = 4;
+  const INITIAL_SHOW_COUNT = 10;
+  const HIGH_COMPATIBILITY_THRESHOLD = 90;
 
   // Handle both categorized and flat array formats
   const isCategorized = matches && !Array.isArray(matches) && 'romance' in matches;
@@ -278,19 +279,29 @@ export function MatchList({ matches }: MatchListProps) {
   const flatMatches = Array.isArray(matches) ? matches : [];
 
   if (categorizedMatches) {
+    // Filter to only show matches with 90%+ compatibility beyond the initial count
+    const highCompatRomance = categorizedMatches.romance.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    const highCompatFriendship = categorizedMatches.friendship.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    const highCompatBusiness = categorizedMatches.business.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    
     const romanceToShow = showAllRomance 
-      ? categorizedMatches.romance 
+      ? categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).concat(highCompatRomance.filter(m => !categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).includes(m)))
       : categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT);
     const friendshipToShow = showAllFriendship 
-      ? categorizedMatches.friendship 
+      ? categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).concat(highCompatFriendship.filter(m => !categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).includes(m)))
       : categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT);
     const businessToShow = showAllBusiness 
-      ? categorizedMatches.business 
+      ? categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).concat(highCompatBusiness.filter(m => !categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).includes(m)))
       : categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT);
     
-    const hasMoreRomance = categorizedMatches.romance.length > INITIAL_SHOW_COUNT;
-    const hasMoreFriendship = categorizedMatches.friendship.length > INITIAL_SHOW_COUNT;
-    const hasMoreBusiness = categorizedMatches.business.length > INITIAL_SHOW_COUNT;
+    // Only show "더보기" if there are more 90%+ matches beyond the initial count
+    const moreHighCompatRomance = highCompatRomance.filter(m => !categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    const moreHighCompatFriendship = highCompatFriendship.filter(m => !categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    const moreHighCompatBusiness = highCompatBusiness.filter(m => !categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    
+    const hasMoreRomance = moreHighCompatRomance.length > 0;
+    const hasMoreFriendship = moreHighCompatFriendship.length > 0;
+    const hasMoreBusiness = moreHighCompatBusiness.length > 0;
 
     return (
       <>
@@ -316,7 +327,7 @@ export function MatchList({ matches }: MatchListProps) {
                   className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10"
                   data-testid="button-show-more-romance"
                 >
-                  더보기 ({categorizedMatches.romance.length - INITIAL_SHOW_COUNT}명 더)
+                  90%+ 궁합 더보기 ({moreHighCompatRomance.length}명)
                 </Button>
               </div>
             )}
@@ -345,7 +356,7 @@ export function MatchList({ matches }: MatchListProps) {
                   className="border-green-500/30 text-green-400 hover:bg-green-500/10"
                   data-testid="button-show-more-friendship"
                 >
-                  더보기 ({categorizedMatches.friendship.length - INITIAL_SHOW_COUNT}명 더)
+                  90%+ 궁합 더보기 ({moreHighCompatFriendship.length}명)
                 </Button>
               </div>
             )}
@@ -374,7 +385,7 @@ export function MatchList({ matches }: MatchListProps) {
                   className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
                   data-testid="button-show-more-business"
                 >
-                  더보기 ({categorizedMatches.business.length - INITIAL_SHOW_COUNT}명 더)
+                  90%+ 궁합 더보기 ({moreHighCompatBusiness.length}명)
                 </Button>
               </div>
             )}

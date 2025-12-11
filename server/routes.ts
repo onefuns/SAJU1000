@@ -114,8 +114,8 @@ export async function registerRoutes(
       // Get today's fortune
       const dailyFortune = getDailyFortune(profile.mainElement as ElementType, profile.birthDate);
       
-      // Get lotto 645 recommendation (includes lucky number)
-      const lottoNumbers = getLottoNumbers(profile.mainElement as ElementType, profile.birthDate, dailyFortune.luckyNumber);
+      // Get lotto 645 recommendation (random per user per day)
+      const lottoNumbers = getLottoNumbers(profile.mainElement as ElementType, profile.birthDate, profile.name);
       
       // Get life fortune and marriage fortune
       const elements: ElementDistribution = {

@@ -1100,22 +1100,17 @@ export function getDailyFortune(mainElement: ElementType, birthDate: string): {
   };
 }
 
-// Generate Lotto 645 recommendation based on saju and today's date
-export function getLottoNumbers(mainElement: ElementType, birthDate: string, luckyNumber: number): number[] {
+// Generate Lotto 645 recommendation based on saju and today's date (fully random per user per day)
+export function getLottoNumbers(mainElement: ElementType, birthDate: string, name: string): number[] {
   const today = new Date();
   const dateString = today.toISOString().split('T')[0];
   
-  // Create a seed from birthDate and today's date for consistent but daily-changing numbers
-  const seed = simpleHash(birthDate + dateString + mainElement + "lotto");
+  // Create a seed from name, birthDate and today's date for consistent but daily-changing numbers per user
+  const seed = simpleHash(name + birthDate + dateString + mainElement + "lotto645");
   
   const numbers: Set<number> = new Set();
   
-  // Always include the lucky number if it's between 1-45
-  if (luckyNumber >= 1 && luckyNumber <= 45) {
-    numbers.add(luckyNumber);
-  }
-  
-  // Generate remaining numbers using the seed
+  // Generate 6 random numbers using the seed
   let currentSeed = seed;
   while (numbers.size < 6) {
     currentSeed = (currentSeed * 1103515245 + 12345) & 0x7fffffff;
