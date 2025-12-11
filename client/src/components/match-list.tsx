@@ -271,6 +271,7 @@ export function MatchList({ matches }: MatchListProps) {
   const [showAllFriendship, setShowAllFriendship] = useState(false);
   const [showAllBusiness, setShowAllBusiness] = useState(false);
   const INITIAL_SHOW_COUNT = 10;
+  const MIN_COMPATIBILITY_THRESHOLD = 80;
   const HIGH_COMPATIBILITY_THRESHOLD = 90;
 
   // Handle both categorized and flat array formats
@@ -279,25 +280,30 @@ export function MatchList({ matches }: MatchListProps) {
   const flatMatches = Array.isArray(matches) ? matches : [];
 
   if (categorizedMatches) {
+    // Filter out matches below 80% compatibility
+    const filteredRomance = categorizedMatches.romance.filter(m => m.compatibility >= MIN_COMPATIBILITY_THRESHOLD);
+    const filteredFriendship = categorizedMatches.friendship.filter(m => m.compatibility >= MIN_COMPATIBILITY_THRESHOLD);
+    const filteredBusiness = categorizedMatches.business.filter(m => m.compatibility >= MIN_COMPATIBILITY_THRESHOLD);
+    
     // Filter to only show matches with 90%+ compatibility beyond the initial count
-    const highCompatRomance = categorizedMatches.romance.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
-    const highCompatFriendship = categorizedMatches.friendship.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
-    const highCompatBusiness = categorizedMatches.business.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    const highCompatRomance = filteredRomance.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    const highCompatFriendship = filteredFriendship.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
+    const highCompatBusiness = filteredBusiness.filter(m => m.compatibility >= HIGH_COMPATIBILITY_THRESHOLD);
     
     const romanceToShow = showAllRomance 
-      ? categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).concat(highCompatRomance.filter(m => !categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).includes(m)))
-      : categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT);
+      ? filteredRomance.slice(0, INITIAL_SHOW_COUNT).concat(highCompatRomance.filter(m => !filteredRomance.slice(0, INITIAL_SHOW_COUNT).includes(m)))
+      : filteredRomance.slice(0, INITIAL_SHOW_COUNT);
     const friendshipToShow = showAllFriendship 
-      ? categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).concat(highCompatFriendship.filter(m => !categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).includes(m)))
-      : categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT);
+      ? filteredFriendship.slice(0, INITIAL_SHOW_COUNT).concat(highCompatFriendship.filter(m => !filteredFriendship.slice(0, INITIAL_SHOW_COUNT).includes(m)))
+      : filteredFriendship.slice(0, INITIAL_SHOW_COUNT);
     const businessToShow = showAllBusiness 
-      ? categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).concat(highCompatBusiness.filter(m => !categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).includes(m)))
-      : categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT);
+      ? filteredBusiness.slice(0, INITIAL_SHOW_COUNT).concat(highCompatBusiness.filter(m => !filteredBusiness.slice(0, INITIAL_SHOW_COUNT).includes(m)))
+      : filteredBusiness.slice(0, INITIAL_SHOW_COUNT);
     
     // Only show "더보기" if there are more 90%+ matches beyond the initial count
-    const moreHighCompatRomance = highCompatRomance.filter(m => !categorizedMatches.romance.slice(0, INITIAL_SHOW_COUNT).includes(m));
-    const moreHighCompatFriendship = highCompatFriendship.filter(m => !categorizedMatches.friendship.slice(0, INITIAL_SHOW_COUNT).includes(m));
-    const moreHighCompatBusiness = highCompatBusiness.filter(m => !categorizedMatches.business.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    const moreHighCompatRomance = highCompatRomance.filter(m => !filteredRomance.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    const moreHighCompatFriendship = highCompatFriendship.filter(m => !filteredFriendship.slice(0, INITIAL_SHOW_COUNT).includes(m));
+    const moreHighCompatBusiness = highCompatBusiness.filter(m => !filteredBusiness.slice(0, INITIAL_SHOW_COUNT).includes(m));
     
     const hasMoreRomance = moreHighCompatRomance.length > 0;
     const hasMoreFriendship = moreHighCompatFriendship.length > 0;
@@ -306,12 +312,12 @@ export function MatchList({ matches }: MatchListProps) {
     return (
       <>
         {/* Romance/Marriage Section - Opposite Gender */}
-        {categorizedMatches.romance.length > 0 && (
+        {filteredRomance.length > 0 && (
           <div className="mb-8">
             <h4 className="text-xl font-display text-pink-400 mb-4 flex items-center gap-2">
               <Heart className="w-5 h-5" /> 결혼/연애 궁합 (이성)
               <span className="text-sm text-muted-foreground font-normal">
-                ({categorizedMatches.romance.length}명)
+                ({filteredRomance.length}명)
               </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
@@ -335,12 +341,12 @@ export function MatchList({ matches }: MatchListProps) {
         )}
 
         {/* Friendship Section */}
-        {categorizedMatches.friendship.length > 0 && (
+        {filteredFriendship.length > 0 && (
           <div className="mb-8">
             <h4 className="text-xl font-display text-green-400 mb-4 flex items-center gap-2">
               <Users className="w-5 h-5" /> 친구 궁합
               <span className="text-sm text-muted-foreground font-normal">
-                ({categorizedMatches.friendship.length}명)
+                ({filteredFriendship.length}명)
               </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
@@ -364,12 +370,12 @@ export function MatchList({ matches }: MatchListProps) {
         )}
 
         {/* Business Section */}
-        {categorizedMatches.business.length > 0 && (
+        {filteredBusiness.length > 0 && (
           <div className="mb-8">
             <h4 className="text-xl font-display text-blue-400 mb-4 flex items-center gap-2">
               <Briefcase className="w-5 h-5" /> 비즈니스 궁합
               <span className="text-sm text-muted-foreground font-normal">
-                ({categorizedMatches.business.length}명)
+                ({filteredBusiness.length}명)
               </span>
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mx-auto">
@@ -392,9 +398,9 @@ export function MatchList({ matches }: MatchListProps) {
           </div>
         )}
 
-        {categorizedMatches.romance.length === 0 && categorizedMatches.friendship.length === 0 && categorizedMatches.business.length === 0 && (
+        {filteredRomance.length === 0 && filteredFriendship.length === 0 && filteredBusiness.length === 0 && (
           <div className="text-center text-muted-foreground py-8">
-            아직 90% 이상 궁합이 맞는 프로필이 없습니다.
+            아직 80% 이상 궁합이 맞는 프로필이 없습니다.
           </div>
         )}
 
