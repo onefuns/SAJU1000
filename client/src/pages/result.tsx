@@ -704,7 +704,7 @@ export default function Result() {
                       <Ticket className="w-4 h-4" /> 오늘의 로또 645 추천 번호
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      행운의 숫자 {profile.dailyFortune.luckyNumber}이(가) 포함된 번호가 있습니다
+                      행운의 숫자가 포함되었습니다
                     </p>
                   </div>
                   <div className="flex justify-center gap-2 flex-wrap" data-testid="lotto-numbers">
