@@ -925,6 +925,28 @@ export default function Result() {
           </div>
         </motion.section>
 
+        {/* Coupang Christmas Banner */}
+        <motion.section 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.95 }}
+          className="pt-8"
+        >
+          <a 
+            href="https://link.coupang.com/a/dePs9u" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="block rounded-lg overflow-hidden hover:opacity-90 transition-opacity"
+            data-testid="link-coupang-christmas"
+          >
+            <img 
+              src="/attached_assets/678f14c1-3dbc-47f5-8ba7-33cd0607c7d1_1080x650_1765861198603.png" 
+              alt="쿠팡 크리스마스 빅세일 최대 50% 할인" 
+              className="w-full rounded-lg"
+            />
+          </a>
+        </motion.section>
+
         {/* Google AdSense */}
         <motion.section 
           initial={{ opacity: 0 }}
