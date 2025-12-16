@@ -940,7 +940,7 @@ export default function Result() {
             data-testid="link-coupang-christmas"
           >
             <img 
-              src="/attached_assets/678f14c1-3dbc-47f5-8ba7-33cd0607c7d1_1080x650_1765861198603.png" 
+              src="/coupang-christmas.png" 
               alt="쿠팡 크리스마스 빅세일 최대 50% 할인" 
               className="w-full rounded-lg"
             />
