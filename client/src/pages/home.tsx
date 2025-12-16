@@ -1,5 +1,4 @@
 import { SajuForm } from "@/components/saju-form";
-import { AdSense } from "@/components/adsense";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 
 export default function Home() {
@@ -25,11 +24,6 @@ export default function Home() {
         </header>
 
         <SajuForm />
-        
-        {/* Ad at bottom */}
-        <div className="w-full max-w-md mt-4">
-          <AdSense className="rounded-lg overflow-hidden bg-black/30" />
-        </div>
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import { useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
-import { AdSense } from "@/components/adsense";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Leaf, Sun, Wind, Snowflake, AlertTriangle } from "lucide-react";
 import { useState } from "react";
@@ -811,9 +810,6 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Ad before matches */}
-        <AdSense className="rounded-lg overflow-hidden max-w-2xl mx-auto" />
-
         {/* Coupang Ifullin Banner */}
         <a 
           href="https://link.coupang.com/a/dePz6Q" 
@@ -962,15 +958,6 @@ export default function Result() {
           </a>
         </motion.section>
 
-        {/* Google AdSense */}
-        <motion.section 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="pt-8"
-        >
-          <AdSense className="rounded-lg overflow-hidden" />
-        </motion.section>
       </div>
     </div>
   );
