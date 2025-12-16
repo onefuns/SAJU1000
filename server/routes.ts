@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, ElementType, ElementDistribution } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, getPastLifeArchetype, ElementType, ElementDistribution } from "./saju-calculator";
 import { z } from "zod";
 
 // 상생 (Generative cycles)
@@ -138,6 +138,15 @@ export async function registerRoutes(
         profile.gender
       );
       
+      // Get past life archetype based on saju analysis
+      const pastLife = getPastLifeArchetype(
+        profile.mainElement as ElementType,
+        advancedSaju.tenGods || [],
+        advancedSaju.clashHarmony || [],
+        profile.birthDate,
+        profile.name
+      );
+      
       res.json({ 
         ...profile, 
         zodiacInfo, 
@@ -151,7 +160,8 @@ export async function registerRoutes(
         tenGods: advancedSaju.tenGods,
         dayBranch: advancedSaju.dayBranch,
         clashHarmony: advancedSaju.clashHarmony,
-        majorLuck: advancedSaju.majorLuck
+        majorLuck: advancedSaju.majorLuck,
+        pastLife
       });
     } catch (error) {
       console.error("Error fetching profile:", error);

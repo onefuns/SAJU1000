@@ -376,6 +376,85 @@ export default function Result() {
           </motion.section>
         )}
 
+        {/* Past Life Archetype Section */}
+        {profile.pastLife && (
+          <motion.section 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.348 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-past-life-title">
+                <Sparkles className="inline w-8 h-8 mr-2" />
+                전생 (前生)
+              </h3>
+              <p className="text-muted-foreground">
+                사주팔자로 읽어낸 당신의 전생 이야기
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-xl bg-gradient-to-br from-purple-900/30 via-indigo-900/20 to-blue-900/30 border border-purple-500/20 space-y-6">
+              {/* Era and Title */}
+              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-purple-500/20 via-indigo-500/20 to-blue-500/20 border border-purple-500/30">
+                <div className="text-sm text-purple-400 mb-2">[ {profile.pastLife.era} ]</div>
+                <div className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400" data-testid="text-past-life-archetype">
+                  {profile.pastLife.title}
+                </div>
+              </div>
+
+              {/* Narrative */}
+              <div className="p-4 rounded-lg bg-white/5 border border-white/10">
+                <div className="text-sm text-indigo-400 mb-3 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" /> 전생의 이야기
+                </div>
+                <p className="text-foreground/90 leading-relaxed text-base" data-testid="text-past-life-narrative">
+                  {profile.pastLife.narrative}
+                </p>
+              </div>
+
+              {/* Occupation */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
+                    <Briefcase className="w-4 h-4" /> 전생의 직업
+                  </div>
+                  <div className="font-bold text-amber-300 mb-1" data-testid="text-past-life-occupation">{profile.pastLife.occupation}</div>
+                  <p className="text-foreground/70 text-sm">{profile.pastLife.occupationDetail}</p>
+                </div>
+
+                {/* Relationships */}
+                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
+                    <Users className="w-4 h-4" /> 전생의 인연
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-past-life-relationships">{profile.pastLife.relationships}</p>
+                </div>
+              </div>
+
+              {/* Karma Lesson */}
+              <div className="p-4 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20">
+                <div className="text-sm text-orange-400 mb-2 flex items-center gap-2">
+                  <Compass className="w-4 h-4" /> 업보의 가르침 (Karma)
+                </div>
+                <p className="text-foreground/90 italic" data-testid="text-past-life-karma">
+                  "{profile.pastLife.karmaLesson}"
+                </p>
+              </div>
+
+              {/* Current Life Connection */}
+              <div className="p-4 rounded-lg bg-gradient-to-r from-cyan-500/10 to-teal-500/10 border border-cyan-500/20">
+                <div className="text-sm text-cyan-400 mb-2 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" /> 현생과의 연결
+                </div>
+                <p className="text-foreground/90" data-testid="text-past-life-connection">
+                  {profile.pastLife.currentLifeConnection}
+                </p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
         {/* Life Fortune Section */}
         {profile.lifeFortune && (
           <motion.section 
