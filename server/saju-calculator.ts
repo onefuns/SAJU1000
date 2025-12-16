@@ -1593,14 +1593,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "배움을 좋아하고 가르치는 것에 재능이 있습니다. 어머니 같은 따뜻함을 가지고 있습니다."
     },
     "겁재": {
-      title: "산채를 이끌던 의적 두령",
+      title: "동료를 배신한 산적 두목",
       era: "조선시대 후기",
-      narrative: "당신은 전생에 탐관오리의 재물을 빼앗아 가난한 백성에게 나눠주던 의적이었습니다. 뛰어난 무예와 카리스마로 수백 명의 부하를 이끌었습니다. 관군에게 쫓기면서도 백성들의 도움으로 살아남았습니다.",
-      occupation: "의적 두령",
-      occupationDetail: "산채를 거점으로 부패한 관리의 재물을 탈취하여 백성에게 분배했습니다.",
-      relationships: "동료들과 생사고락을 함께했으며, 의형제와 같은 깊은 유대를 나누었습니다.",
-      karmaLesson: "정의를 실현하는 방법에도 올바른 길이 있음을 배워야 합니다.",
-      currentLifeConnection: "승부욕이 강하고 동료를 중시하며, 불의에 맞서는 용기가 있습니다."
+      narrative: "당신은 전생에 산적떼를 이끌던 무자비한 두목이었습니다. 처음에는 동료들과 함께했지만, 점점 탐욕에 눈이 멀어 동료마저 배신했습니다. 관군에게 체포되어 처형당하는 비참한 최후를 맞이했습니다.",
+      occupation: "산적 두목",
+      occupationDetail: "지나가는 상인들을 약탈하고, 마을을 습격하여 재물을 빼앗았습니다.",
+      relationships: "동료들과 함께했지만 결국 탐욕 앞에서 모두를 배신했습니다. 외로운 죽음을 맞이했습니다.",
+      karmaLesson: "탐욕은 결국 모든 것을 잃게 만든다는 것을 배워야 합니다. 신뢰는 한번 잃으면 돌이킬 수 없습니다.",
+      currentLifeConnection: "경쟁심이 강하지만, 이번 생에서는 신뢰를 지키는 법을 배우고 있습니다."
     },
     "상관": {
       title: "풍자화를 그리던 화가",
@@ -1613,14 +1613,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "표현력이 뛰어나고 창의적이며, 기존 질서에 의문을 품습니다."
     },
     "편관": {
-      title: "변방을 지키던 무관",
+      title: "적에게 투항한 변절 장수",
       era: "고려시대",
-      narrative: "당신은 전생에 북방 변경을 지키던 무관이었습니다. 외적의 침입으로부터 백성을 보호하기 위해 혹독한 추위와 싸웠습니다. 엄격한 군율로 병사들을 다스렸지만, 그들의 안위를 누구보다 걱정했습니다.",
-      occupation: "변방 무관",
-      occupationDetail: "북방 요새에서 병사들을 지휘하며 적의 침입을 막았습니다.",
-      relationships: "가족과 떨어져 살았지만, 부하들에게는 아버지 같은 존재였습니다.",
-      karmaLesson: "권위와 힘은 약자를 보호하기 위해 존재함을 잊지 말아야 합니다.",
-      currentLifeConnection: "리더십과 책임감이 강하며, 어려운 상황에서 빛을 발합니다."
+      narrative: "당신은 전생에 변방을 지키던 장수였으나, 적의 회유에 넘어가 조국을 배신했습니다. 적군에게 아군의 정보를 넘겼고, 그 대가로 부귀영화를 누렸습니다. 하지만 결국 새 주인에게도 버림받아 비참한 최후를 맞았습니다.",
+      occupation: "변절 장수 / 역적",
+      occupationDetail: "조국을 배신하고 적국의 침략을 도왔습니다. 그 대가로 잠시 높은 자리를 얻었습니다.",
+      relationships: "가족은 역적의 가족으로 몰려 고통받았습니다. 신뢰했던 모든 이에게 배신자로 기억되었습니다.",
+      karmaLesson: "눈앞의 이익보다 신의와 충절이 더 소중함을 배워야 합니다.",
+      currentLifeConnection: "권위와 힘을 가질 기회가 있을 때, 올바른 선택을 하는 법을 배우고 있습니다."
     },
     "편인": {
       title: "산속에 은거한 도사",
@@ -1665,14 +1665,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "경쟁심이 강하고 승부를 즐기며, 열정적으로 도전합니다."
     },
     "상관": {
-      title: "권력에 맞선 혁명가",
-      era: "조선시대 말기",
-      narrative: "당신은 전생에 부패한 권력에 맞서 싸운 혁명가였습니다. 날카로운 언변으로 사람들의 마음을 움직였고, 새로운 세상을 꿈꾸었습니다. 결국 반역죄로 처형당했지만, 당신의 사상은 많은 이들에게 영향을 주었습니다.",
-      occupation: "혁명가 / 사상가",
-      occupationDetail: "비밀 결사를 조직하고 민중을 계몽하는 활동을 했습니다. 글과 연설로 변화를 이끌었습니다.",
-      relationships: "동지들과 생사를 함께했으며, 이루지 못한 사랑이 마음에 남아 있었습니다.",
-      karmaLesson: "비판만이 아닌 대안을 제시하고, 파괴보다 건설에 힘을 쏟아야 합니다.",
-      currentLifeConnection: "기존 체제에 의문을 가지며, 표현력이 뛰어나고 비판적 사고를 합니다."
+      title: "무고한 이를 모함한 간신",
+      era: "조선시대 중기",
+      narrative: "당신은 전생에 날카로운 혀로 출세한 간신이었습니다. 충신들을 모함하여 죽음으로 몰아넣었고, 왕의 총애를 받아 권력을 휘둘렀습니다. 하지만 결국 새 왕이 즉위하자 역적으로 몰려 비참한 최후를 맞았습니다.",
+      occupation: "간신 / 모략가",
+      occupationDetail: "거짓 상소와 모함으로 정적들을 제거하고 권력을 장악했습니다.",
+      relationships: "이용할 가치가 있는 사람만 곁에 두었습니다. 진심으로 신뢰하는 사람은 없었습니다.",
+      karmaLesson: "말의 힘을 악용하면 결국 자신에게 돌아온다는 것을 배워야 합니다.",
+      currentLifeConnection: "표현력이 뛰어나지만, 이번 생에서는 그 재능을 선하게 쓰는 법을 배우고 있습니다."
     },
     "편관": {
       title: "전장을 누비던 장군",
@@ -1695,14 +1695,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "손재주가 있고 완벽주의 성향이 있습니다. 꾸준한 노력으로 성과를 이룹니다."
     },
     "겁재": {
-      title: "불꽃 공연을 펼치던 화랑",
-      era: "신라시대",
-      narrative: "당신은 전생에 화랑도의 일원으로 무예와 예술을 겸비한 청년이었습니다. 축제에서 불꽃 공연을 펼치며 사람들을 매료시켰습니다. 동료들과 경쟁하면서도 서로를 높이는 고귀한 정신을 가졌습니다.",
-      occupation: "화랑 / 무예인",
-      occupationDetail: "무예 수련과 함께 시와 음악을 익히며 문무를 겸비했습니다.",
-      relationships: "화랑도 동료들과 의형제를 맺어 평생을 함께했습니다.",
-      karmaLesson: "경쟁은 서로를 성장시키는 것이며, 혼자만의 승리는 공허함을 배워야 합니다.",
-      currentLifeConnection: "승부욕이 강하고 열정적이며, 동료와의 우정을 소중히 여깁니다."
+      title: "방화로 마을을 불태운 광인",
+      era: "조선시대",
+      narrative: "당신은 전생에 억울한 일을 당하고 이성을 잃은 광인이었습니다. 복수심에 불타 양반가에 불을 질렀고, 그 불은 마을 전체로 번져 수많은 사람이 목숨을 잃었습니다. 결국 능지처참을 당하는 비참한 최후를 맞았습니다.",
+      occupation: "방화범 / 광인",
+      occupationDetail: "분노를 제어하지 못하고 돌이킬 수 없는 범죄를 저질렀습니다.",
+      relationships: "모든 인연을 스스로 불태웠습니다. 아무도 남지 않았습니다.",
+      karmaLesson: "분노는 자신을 가장 먼저 태운다는 것을 배워야 합니다. 감정을 다스리는 법을 익혀야 합니다.",
+      currentLifeConnection: "열정이 강하지만, 이번 생에서는 그 에너지를 건설적으로 쓰는 법을 배우고 있습니다."
     },
     "식신": {
       title: "맛있는 음식을 만들던 주방장",
@@ -1745,14 +1745,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "배움을 사랑하고, 열정적으로 가르치는 것을 좋아합니다."
     },
     "편재": {
-      title: "화려한 축제를 연출한 연출가",
-      era: "조선시대",
-      narrative: "당신은 전생에 왕실 축제와 연회를 기획하던 연출가였습니다. 화려한 불꽃놀이와 공연으로 사람들을 즐겁게 했으며, 창의적인 아이디어로 잊을 수 없는 순간들을 만들어냈습니다.",
-      occupation: "축제 연출가",
-      occupationDetail: "왕실 행사와 지역 축제의 공연을 기획하고 연출했습니다.",
-      relationships: "많은 예술가들과 협업했으며, 활발한 사교 생활을 즐겼습니다.",
-      karmaLesson: "화려함 뒤에 숨은 고단함도 인정하고, 자신을 위한 시간도 가져야 합니다.",
-      currentLifeConnection: "사교적이고 창의적이며, 사람들을 즐겁게 하는 재능이 있습니다."
+      title: "도박에 모든 것을 잃은 한량",
+      era: "조선시대 후기",
+      narrative: "당신은 전생에 부유한 양반 집안에서 태어났으나, 도박에 빠져 가산을 탕진한 한량이었습니다. 가족의 재산을 모두 날리고, 결국 빚쟁이들에게 쫓기다 객사에서 외롭게 죽음을 맞았습니다.",
+      occupation: "노름꾼 / 탕자",
+      occupationDetail: "투전과 골패에 빠져 밤낮없이 도박에 빠졌습니다. 가족의 전답까지 팔아 노름 빚을 갚았습니다.",
+      relationships: "가족에게 버림받았고, 도박판 친구들은 돈이 떨어지자 모두 떠났습니다.",
+      karmaLesson: "순간의 쾌락보다 장기적인 가치가 중요함을 배워야 합니다.",
+      currentLifeConnection: "유혹에 흔들리기 쉬우나, 이번 생에서는 절제의 미덕을 배우고 있습니다."
     },
     "default": {
       title: "열정을 불태운 대장장이",
@@ -1767,14 +1767,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
   },
   Earth: {
     "비견": {
-      title: "토지를 지키던 향촌 유지",
-      era: "조선시대 중기",
-      narrative: "당신은 전생에 마을을 대표하는 향촌 유지였습니다. 땅과 가문을 지키며 마을의 중심 역할을 했습니다. 어른들을 공경하고 전통을 중시했으며, 마을 사람들의 분쟁을 조정하는 역할을 맡았습니다.",
-      occupation: "향촌 유지 / 지주",
-      occupationDetail: "농지를 관리하고 소작인들과 함께 농사를 지었습니다. 마을의 대소사를 관장했습니다.",
-      relationships: "대가족 속에서 중심 역할을 했으며, 형제들과 협력하면서도 경쟁했습니다.",
-      karmaLesson: "전통을 지키되 변화에도 열린 마음을 가져야 합니다.",
-      currentLifeConnection: "가정과 안정을 중시하며, 중재자 역할을 잘합니다."
+      title: "소작인을 착취한 악덕 지주",
+      era: "조선시대 후기",
+      narrative: "당신은 전생에 땅을 많이 가진 지주였으나, 소작인들을 가혹하게 착취했습니다. 흉년에도 소작료를 깎아주지 않았고, 빚을 갚지 못하는 자의 땅을 빼앗았습니다. 결국 농민 봉기로 인해 비참한 최후를 맞았습니다.",
+      occupation: "악덕 지주",
+      occupationDetail: "소작인들에게 높은 소작료를 물렸고, 고리대금으로 더 많은 땅을 모았습니다.",
+      relationships: "가족조차 재산으로만 보았습니다. 자녀들은 유산 다툼으로 뿔뿔이 흩어졌습니다.",
+      karmaLesson: "재물보다 인심이 더 큰 재산임을 배워야 합니다. 나눔 없이는 지킬 수 없습니다.",
+      currentLifeConnection: "안정을 중시하지만, 이번 생에서는 나누는 삶의 가치를 배우고 있습니다."
     },
     "식신": {
       title: "약초를 캐던 의녀",
@@ -1817,14 +1817,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "끈기가 강하고 동료를 소중히 여기며, 새로운 도전을 좋아합니다."
     },
     "상관": {
-      title: "풍수를 보던 지관",
-      era: "조선시대",
-      narrative: "당신은 전생에 명당을 찾아 헤매던 풍수 지관이었습니다. 산세와 물길을 읽어 묘 자리와 집터를 정해주었습니다. 날카로운 관찰력으로 남들이 보지 못하는 것을 보았고, 때로는 예언자로 불리기도 했습니다.",
-      occupation: "풍수 지관",
-      occupationDetail: "묘지와 집터의 풍수를 보고 명당을 찾아주었습니다.",
-      relationships: "권세가들의 부름을 받았지만, 진정한 친구는 적었습니다.",
-      karmaLesson: "비판보다 조언이 더 큰 도움이 되며, 말의 힘을 신중히 써야 합니다.",
-      currentLifeConnection: "관찰력이 뛰어나고 비판적 사고를 하며, 숨겨진 것을 잘 찾아냅니다."
+      title: "사기를 쳐서 재산을 빼앗은 사기꾼",
+      era: "조선시대 후기",
+      narrative: "당신은 전생에 가짜 풍수로 사람들을 속이던 사기꾼이었습니다. 명당이라며 쓸모없는 땅을 비싸게 팔았고, 묘지 이장을 시키며 큰돈을 챙겼습니다. 결국 사기가 발각되어 관가에 끌려가 곤장을 맞고 귀양을 갔습니다.",
+      occupation: "사기꾼 / 가짜 지관",
+      occupationDetail: "거짓 풍수 이론으로 사람들의 불안을 이용해 재산을 빼앗았습니다.",
+      relationships: "모든 관계가 거짓 위에 세워졌습니다. 진정한 인연은 없었습니다.",
+      karmaLesson: "거짓은 결국 드러나며, 신뢰 없이는 아무것도 얻을 수 없음을 배워야 합니다.",
+      currentLifeConnection: "관찰력이 뛰어나지만, 이번 생에서는 정직함의 가치를 배우고 있습니다."
     },
     "편재": {
       title: "장터를 누비던 보부상",
@@ -1847,14 +1847,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "성실하고 안정을 추구하며, 가족을 최우선으로 생각합니다."
     },
     "편관": {
-      title: "성을 쌓던 축성 장군",
-      era: "삼국시대",
-      narrative: "당신은 전생에 나라를 지키기 위해 성을 쌓던 장군이었습니다. 병사들을 이끌고 돌을 쌓아 난공불락의 성을 만들었습니다. 엄격했지만 공정하여 부하들의 신뢰를 받았습니다.",
-      occupation: "축성 장군 / 토목 관리",
-      occupationDetail: "성벽과 요새를 건설하여 국가를 방어했습니다.",
-      relationships: "부하들에게 엄하지만 그들을 보호하기 위해 최선을 다했습니다.",
-      karmaLesson: "견고한 것도 언젠가 무너지니, 사람의 마음을 쌓는 것이 중요합니다.",
-      currentLifeConnection: "책임감이 강하고 리더십이 있으며, 체계적으로 일합니다."
+      title: "백성을 착취한 탐관오리",
+      era: "조선시대",
+      narrative: "당신은 전생에 지방 수령으로 부임하여 백성들을 수탈한 탐관오리였습니다. 뇌물을 받고 억울한 재판을 했으며, 백성들의 피땀으로 호화로운 삶을 살았습니다. 결국 암행어사에게 적발되어 파직당하고 귀양길에서 객사했습니다.",
+      occupation: "탐관오리 / 부패 관리",
+      occupationDetail: "세금을 과다 징수하고 뇌물을 받아 치부했습니다.",
+      relationships: "권력이 있을 때는 아첨하는 자가 많았지만, 몰락 후에는 아무도 남지 않았습니다.",
+      karmaLesson: "권력은 백성을 위해 존재하며, 탐욕은 결국 파멸을 부름을 배워야 합니다.",
+      currentLifeConnection: "책임 있는 위치에 오를 기회가 있으며, 이번 생에서는 청렴함을 배우고 있습니다."
     },
     "정인": {
       title: "고서를 수집하던 선비",
@@ -1879,14 +1879,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
   },
   Metal: {
     "비견": {
-      title: "검을 갈던 무기 장인",
-      era: "삼국시대",
-      narrative: "당신은 전생에 전쟁터에 나갈 무기를 만들던 장인이었습니다. 당신이 만든 검과 창은 전쟁의 승패를 가르는 명품이었습니다. 장인들 사이에서 최고라 불렸으며, 그 명성을 지키기 위해 끊임없이 노력했습니다.",
-      occupation: "무기 장인",
-      occupationDetail: "철을 다루어 검, 창, 갑옷 등 무기를 제작했습니다.",
-      relationships: "다른 장인들과 경쟁하면서도 서로의 기술을 존중했습니다.",
-      karmaLesson: "최고가 되기 위한 경쟁보다, 기술을 나누는 것이 더 큰 가치임을 배워야 합니다.",
-      currentLifeConnection: "완벽주의 성향이 있고, 경쟁에서 이기려는 의지가 강합니다."
+      title: "의뢰받은 자를 죽이던 암살자",
+      era: "조선시대 중기",
+      narrative: "당신은 전생에 돈을 받고 사람을 죽이던 무정한 암살자였습니다. 뛰어난 무예와 냉정함으로 수많은 의뢰를 성공시켰습니다. 하지만 결국 표적으로 삼았던 자의 복수로 비참한 최후를 맞았습니다.",
+      occupation: "암살자 / 자객",
+      occupationDetail: "정치인, 상인 등 권력자들의 의뢰를 받아 비밀리에 일을 처리했습니다.",
+      relationships: "신뢰할 수 있는 사람이 없었습니다. 모든 것이 거래였습니다.",
+      karmaLesson: "생명의 소중함과 업보의 무서움을 배워야 합니다.",
+      currentLifeConnection: "결단력이 있고 냉철하지만, 이번 생에서는 생명을 소중히 여기는 법을 배우고 있습니다."
     },
     "상관": {
       title: "통쾌한 언변의 판소리꾼",
@@ -1919,14 +1919,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "학구적이고 깊이 있는 사고를 하며, 정신적 성장을 추구합니다."
     },
     "겁재": {
-      title: "칼을 겨루던 검객",
-      era: "조선시대 중기",
-      narrative: "당신은 전생에 검술로 명성을 날리던 검객이었습니다. 동료 검객들과 기예를 겨루며 실력을 닦았고, 때로는 약자를 도와 악인을 처단했습니다. 날카로운 판단력과 빠른 결단력이 특징이었습니다.",
-      occupation: "검객 / 협객",
-      occupationDetail: "뛰어난 검술로 정의를 실현하고 약자를 보호했습니다.",
-      relationships: "동료 검객들과 경쟁하며 우정을 나누었고, 의리를 중시했습니다.",
-      karmaLesson: "칼은 사람을 해치기 위한 것이 아니라 지키기 위한 것임을 알아야 합니다.",
-      currentLifeConnection: "경쟁심이 강하고 결단력이 있으며, 정의감이 있습니다."
+      title: "질투심에 동료를 해친 무사",
+      era: "조선시대",
+      narrative: "당신은 전생에 뛰어난 검술을 가진 무사였으나, 질투심에 눈이 멀었습니다. 자신보다 뛰어난 동료를 시기하여 비겁한 방법으로 해쳤습니다. 그 죄책감으로 평생을 고통받다 자결로 생을 마감했습니다.",
+      occupation: "무사 / 살인자",
+      occupationDetail: "무관으로 일했으나, 질투로 인해 동료를 해치는 죄를 저질렀습니다.",
+      relationships: "경쟁자를 동료가 아닌 적으로 보았습니다. 진정한 우정을 알지 못했습니다.",
+      karmaLesson: "질투는 자신을 먼저 해친다는 것을 배워야 합니다.",
+      currentLifeConnection: "경쟁심이 강하지만, 이번 생에서는 건강한 경쟁의 의미를 배우고 있습니다."
     },
     "식신": {
       title: "악기를 만들던 장인",
@@ -1939,14 +1939,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "손재주가 뛰어나고 예술적 감각이 있으며, 디테일에 강합니다."
     },
     "편재": {
-      title: "광산을 운영하던 사업가",
+      title: "광부들을 착취한 광산 주인",
       era: "조선시대 후기",
-      narrative: "당신은 전생에 금과 은을 캐는 광산을 운영하던 사업가였습니다. 광맥을 찾는 날카로운 눈과 사업 수완으로 큰 부를 쌓았습니다. 번 돈의 일부를 가난한 이들에게 나누었습니다.",
-      occupation: "광산 사업가",
-      occupationDetail: "광산을 운영하고 광부들을 고용하여 귀금속을 채굴했습니다.",
-      relationships: "많은 사람들과 거래했지만, 신뢰할 수 있는 친구는 소수였습니다.",
-      karmaLesson: "재물보다 사람을 더 소중히 여기고, 탐욕을 경계해야 합니다.",
-      currentLifeConnection: "사업 감각이 있고 기회를 포착하는 눈이 있습니다."
+      narrative: "당신은 전생에 광산을 운영하며 광부들을 착취한 악덕 사업가였습니다. 위험한 갱도에서 일하게 하면서도 품삯을 제대로 주지 않았습니다. 광산 붕괴로 많은 광부가 목숨을 잃었지만, 보상은 커녕 책임을 회피했습니다.",
+      occupation: "악덕 광산주",
+      occupationDetail: "광부들의 안전을 무시하고 이익만을 추구했습니다.",
+      relationships: "사람을 도구로만 보았습니다. 결국 모두에게 원망을 샀습니다.",
+      karmaLesson: "탐욕이 불러온 업보의 무거움을 알아야 합니다. 사람이 재산보다 소중합니다.",
+      currentLifeConnection: "사업 감각이 있지만, 이번 생에서는 정당한 방법으로 부를 쌓는 법을 배우고 있습니다."
     },
     "정재": {
       title: "금은방을 운영하던 세공사",
@@ -1991,14 +1991,14 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
   },
   Water: {
     "비견": {
-      title: "바다를 누비던 상단 선주",
+      title: "배를 침몰시킨 해적 두목",
       era: "고려시대",
-      narrative: "당신은 전생에 바다를 누비며 무역을 하던 선주였습니다. 송나라, 일본과 교역하며 막대한 부를 쌓았습니다. 바다 위에서의 삶은 위험했지만, 자유와 모험을 사랑했습니다.",
-      occupation: "해상 무역 상인",
-      occupationDetail: "큰 배를 이끌고 국제 무역을 했으며, 선원들을 가족처럼 대했습니다.",
-      relationships: "선원들과 생사를 함께했으며, 육지에 두고 온 가족이 그리웠습니다.",
-      karmaLesson: "자유를 추구하되, 책임져야 할 사람들도 잊지 말아야 합니다.",
-      currentLifeConnection: "모험을 좋아하고 자유로운 영혼이며, 변화에 유연합니다."
+      narrative: "당신은 전생에 바다를 지배하던 해적 두목이었습니다. 상선을 약탈하고 선원들을 바다에 빠뜨렸습니다. 자유를 외쳤지만, 실상은 무고한 생명을 앗아간 악인이었습니다. 결국 관군의 토벌로 바다에서 최후를 맞았습니다.",
+      occupation: "해적 두목",
+      occupationDetail: "무장 선박을 이끌고 상선을 습격하여 재물을 약탈했습니다.",
+      relationships: "배신과 폭력으로 부하들을 다스렸습니다. 충성이 아닌 공포로 지배했습니다.",
+      karmaLesson: "자유에도 책임이 따르며, 타인의 생명을 빼앗은 업보는 무거움을 배워야 합니다.",
+      currentLifeConnection: "자유를 추구하지만, 이번 생에서는 올바른 방법으로 살아가는 법을 배우고 있습니다."
     },
     "식신": {
       title: "이야기를 전하던 전기수",
@@ -2031,24 +2031,24 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "통찰력이 뛰어나고, 보이지 않는 것을 감지하는 능력이 있습니다."
     },
     "겁재": {
-      title: "파도를 헤치던 어부 두령",
+      title: "동료를 물에 빠뜨린 배신자",
       era: "조선시대",
-      narrative: "당신은 전생에 어촌 마을의 어부들을 이끌던 두령이었습니다. 거친 파도와 싸우며 물고기를 잡았고, 동료들과 생사를 함께했습니다. 승부욕이 강했지만 나눔도 알았습니다.",
-      occupation: "어부 두령",
-      occupationDetail: "어선단을 이끌고 바다에서 고기를 잡아 마을에 공급했습니다.",
-      relationships: "동료 어부들과 의리 깊은 관계를 맺었으며, 경쟁 속에서도 서로 도왔습니다.",
-      karmaLesson: "바다는 혼자 정복할 수 없으며, 함께할 때 더 큰 성과를 이룸을 알아야 합니다.",
-      currentLifeConnection: "승부욕이 강하고 동료를 중시하며, 어려운 상황에서도 포기하지 않습니다."
+      narrative: "당신은 전생에 어부였으나, 탐욕에 눈이 멀어 동료를 바다에 빠뜨리고 그의 몫을 차지한 배신자였습니다. 죄책감에 시달리다 악몽에 시달리며 미쳐갔고, 결국 스스로 바다에 뛰어들어 생을 마감했습니다.",
+      occupation: "배신자 / 살인자",
+      occupationDetail: "작은 탐욕을 위해 친구를 죽이는 죄를 저질렀습니다.",
+      relationships: "친구마저 배신했습니다. 그 후로 아무도 믿지 못하고 믿지 않게 되었습니다.",
+      karmaLesson: "배신의 업보는 무거우며, 양심의 가책에서 벗어날 수 없다는 것을 배워야 합니다.",
+      currentLifeConnection: "경쟁심이 있지만, 이번 생에서는 신뢰와 우정의 가치를 배우고 있습니다."
     },
     "상관": {
-      title: "노래로 한을 풀던 소리꾼",
-      era: "조선시대 후기",
-      narrative: "당신은 전생에 판소리와 민요로 백성들의 한을 달래던 소리꾼이었습니다. 물처럼 흐르는 목소리로 사람들의 눈물을 자아냈고, 때로는 권력을 풍자하여 억압받는 이들의 대변자가 되었습니다.",
-      occupation: "판소리 명창 / 소리꾼",
-      occupationDetail: "전국을 돌며 판소리와 민요를 불러 사람들에게 위안을 주었습니다.",
-      relationships: "많은 팬들의 사랑을 받았지만, 진정으로 마음을 터놓는 이는 적었습니다.",
-      karmaLesson: "비판과 풍자도 건설적이어야 하며, 말의 힘을 현명하게 써야 합니다.",
-      currentLifeConnection: "표현력이 뛰어나고 감수성이 풍부하며, 예술적 재능이 있습니다."
+      title: "거짓 소문으로 마을을 파괴한 입놀이꾼",
+      era: "조선시대",
+      narrative: "당신은 전생에 거짓 소문을 퍼뜨리며 마을을 혼란에 빠뜨린 입방아꾼이었습니다. 시기와 질투로 무고한 여인을 마녀로 몰아 죽게 했고, 이웃 간의 신뢰를 무너뜨렸습니다. 결국 진실이 밝혀져 마을에서 쫓겨나 외롭게 죽었습니다.",
+      occupation: "거짓말쟁이 / 모함꾼",
+      occupationDetail: "악의적인 소문으로 사람들 사이에 갈등을 일으키고 이익을 취했습니다.",
+      relationships: "모든 관계를 파괴했습니다. 말년에는 아무도 곁에 없었습니다.",
+      karmaLesson: "말은 칼보다 날카롭고, 거짓은 결국 자신에게 돌아온다는 것을 배워야 합니다.",
+      currentLifeConnection: "소통 능력이 있지만, 이번 생에서는 말의 무게를 알고 진실되게 살아가는 법을 배우고 있습니다."
     },
     "정재": {
       title: "염전을 일군 실업가",
@@ -2081,12 +2081,12 @@ const pastLifeArchetypes: Record<ElementType, Record<string, PastLifeArchetype>>
       currentLifeConnection: "배움을 좋아하고 지식을 나누는 것에 보람을 느낍니다."
     },
     "편관": {
-      title: "해적을 소탕하던 수군 장수",
+      title: "포로들을 학대한 잔혹한 장수",
       era: "조선시대",
-      narrative: "당신은 전생에 바다를 지키며 해적을 소탕하던 수군 장수였습니다. 물의 흐름을 읽어 전술을 세웠고, 부하들을 이끌고 수많은 전투에서 승리했습니다. 엄격하지만 부하들을 아끼는 장수였습니다.",
-      occupation: "수군 장수",
-      occupationDetail: "해안을 순찰하고 해적선을 추격하여 백성들을 보호했습니다.",
-      relationships: "부하들의 충성을 받았으며, 바다 위에서 전우애를 나누었습니다.",
+      narrative: "당신은 전생에 수군 장수였으나, 잡은 포로들을 잔인하게 학대하고 처형한 잔혹한 인물이었습니다. 공포로 다스렸고, 부하들조차 두려워했습니다. 결국 부하의 반란으로 배 위에서 비참한 최후를 맞았습니다.",
+      occupation: "잔혹한 장수",
+      occupationDetail: "적을 잔인하게 다루어 악명이 높았습니다. 공포의 대상이었습니다.",
+      relationships: "공포로 다스렸기에 진심으로 따르는 자가 없었습니다.",
       karmaLesson: "힘은 약자를 보호하기 위해 있으며, 권위는 책임과 함께합니다.",
       currentLifeConnection: "리더십이 있고 책임감이 강하며, 위기에서 빛을 발합니다."
     },
