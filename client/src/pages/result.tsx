@@ -814,6 +814,21 @@ export default function Result() {
         {/* Ad before matches */}
         <AdSense className="rounded-lg overflow-hidden max-w-2xl mx-auto" />
 
+        {/* Coupang Ifullin Banner */}
+        <a 
+          href="https://link.coupang.com/a/dePz6Q" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="block rounded-lg overflow-hidden hover:opacity-90 transition-opacity max-w-2xl mx-auto"
+          data-testid="link-coupang-ifullin"
+        >
+          <img 
+            src="/coupang-ifullin.jpg" 
+            alt="이플린 크리스마스 모음전" 
+            className="w-full rounded-lg"
+          />
+        </a>
+
         {/* Matches Section */}
         <section className="space-y-8">
           <div className="text-center space-y-2">
