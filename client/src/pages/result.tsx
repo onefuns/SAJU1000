@@ -957,17 +957,17 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Coupang Ifullin Banner */}
+        {/* Coupang Circulator Banner */}
         <a 
-          href="https://link.coupang.com/a/dePz6Q" 
+          href="https://link.coupang.com/a/eplt9s" 
           target="_blank" 
           rel="noopener noreferrer"
           className="block rounded-lg overflow-hidden hover:opacity-90 transition-opacity max-w-2xl mx-auto"
-          data-testid="link-coupang-ifullin"
+          data-testid="link-coupang-circulator"
         >
           <img 
-            src="/coupang-ifullin.jpg" 
-            alt="이플린 크리스마스 모음전" 
+            src="/coupang-circulator.png" 
+            alt="쿠팡 서큘레이터 최저가 모음" 
             className="w-full rounded-lg"
           />
         </a>
@@ -1091,15 +1091,15 @@ export default function Result() {
           className="pt-8"
         >
           <a 
-            href="https://link.coupang.com/a/dePs9u" 
+            href="https://link.coupang.com/a/eplt9s" 
             target="_blank" 
             rel="noopener noreferrer"
             className="block rounded-lg overflow-hidden hover:opacity-90 transition-opacity"
-            data-testid="link-coupang-christmas"
+            data-testid="link-coupang-circulator-2"
           >
             <img 
-              src="/coupang-christmas.png" 
-              alt="쿠팡 크리스마스 빅세일 최대 50% 할인" 
+              src="/coupang-circulator.png" 
+              alt="쿠팡 서큘레이터 최저가 모음" 
               className="w-full rounded-lg"
             />
           </a>
