@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProfileSchema } from "@shared/schema";
-import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, getPastLifeArchetype, getZodiacAnimalFortune, getStarSignFortune, ElementType, ElementDistribution, ZodiacAnimal } from "./saju-calculator";
+import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, getPastLifeArchetype, getZodiacAnimalFortune, getStarSignFortune, generate2026AnnualReport, ElementType, ElementDistribution, ZodiacAnimal } from "./saju-calculator";
 import { z } from "zod";
 
 // 상생 (Generative cycles)
@@ -155,6 +155,17 @@ export async function registerRoutes(
       
       // Get star sign fortune (별자리운세)
       const starSignFortune = getStarSignFortune(profile.birthDate);
+
+      // Generate 2026 annual fortune report
+      const annualReport2026 = generate2026AnnualReport(
+        profile.mainElement as ElementType,
+        elements,
+        profile.gender,
+        profile.birthDate,
+        profile.name,
+        advancedSaju.fourPillars,
+        zodiacInfo.animal
+      );
       
       res.json({ 
         ...profile, 
@@ -172,7 +183,8 @@ export async function registerRoutes(
         majorLuck: advancedSaju.majorLuck,
         pastLife,
         zodiacAnimalFortune,
-        starSignFortune
+        starSignFortune,
+        annualReport2026
       });
     } catch (error) {
       console.error("Error fetching profile:", error);

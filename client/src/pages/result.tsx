@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ElementChart } from "@/components/element-chart";
 import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Leaf, Sun, Wind, Snowflake, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Sun, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
@@ -13,10 +13,29 @@ function scrollToSection(id: string) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function SectionDivider() {
+  return <div className="border-t border-white/5 my-2" />;
+}
+
+function AnnualReportSection({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="space-y-3">
+      <h4 className="text-xl font-semibold text-primary flex items-center gap-2">
+        {icon}
+        {title}
+      </h4>
+      <div className="text-foreground/85 leading-relaxed text-[15px] whitespace-pre-line">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function Result() {
   const [, params] = useRoute("/result/:id");
   const profileId = params?.id;
   const [copied, setCopied] = useState(false);
+  const [showAllMonths, setShowAllMonths] = useState(false);
 
   const handleCopyUrl = async () => {
     try {
@@ -88,6 +107,9 @@ export default function Result() {
     water: profile.water,
   };
 
+  const report = profile.annualReport2026;
+  const visibleMonths = showAllMonths ? report?.monthly : report?.monthly?.slice(0, 4);
+
   return (
     <div className="min-h-screen w-full relative overflow-hidden flex flex-col p-4 md:p-8">
       {/* Background */}
@@ -97,7 +119,7 @@ export default function Result() {
       />
       <div className="absolute inset-0 z-0 bg-background/90 fixed" />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto space-y-12 pb-20">
+      <div className="relative z-10 w-full max-w-6xl mx-auto space-y-12 pb-24">
         <header className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => window.location.href = "/"} className="text-muted-foreground hover:text-primary" data-testid="button-back">
             <ArrowLeft className="mr-2 h-4 w-4" /> 다시 분석하기
@@ -105,7 +127,7 @@ export default function Result() {
           <h1 className="text-2xl font-display text-primary" data-testid="text-title">운명 분석 결과</h1>
         </header>
 
-        {/* User Profile Section */}
+        {/* ─── 사용자 기본 정보 ─────────────────────────────────────────── */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <motion.div 
             initial={{ opacity: 0, x: -50 }}
@@ -162,68 +184,18 @@ export default function Result() {
           </motion.div>
         </section>
 
-        {/* Personality Interpretation Section */}
-        {profile.personality && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-personality-title">사주 해석</h3>
-              <p className="text-muted-foreground">
-                당신의 타고난 성격과 운명을 읽어드립니다
-              </p>
-            </div>
-            
-            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
-              <div className="text-center">
-                <h4 className="text-2xl font-serif text-primary mb-4" data-testid="text-element-title">
-                  {profile.personality.title}
-                </h4>
-                <p className="text-foreground/90 leading-relaxed" data-testid="text-personality-desc">
-                  {profile.personality.personality}
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10">
-                <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
-                  <div className="text-sm text-primary mb-2 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" /> 강점
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-strengths">{profile.personality.strengths}</p>
-                </div>
-                <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
-                  <div className="text-sm text-orange-400 mb-2 flex items-center gap-2">
-                    <Activity className="w-4 h-4" /> 도전
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-challenges">{profile.personality.challenges}</p>
-                </div>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-white/10">
-                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-                  <Compass className="w-4 h-4" /> 조언
-                </div>
-                <p className="text-foreground/90" data-testid="text-advice">{profile.personality.advice}</p>
-              </div>
-            </div>
-          </motion.section>
-        )}
-
-        {/* Four Pillars (사주팔자) Section */}
+        {/* ─── 만세력 (사주팔자) ────────────────────────────────────────── */}
         {profile.fourPillars && (
           <motion.section 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32 }}
+            transition={{ delay: 0.25 }}
             className="space-y-6"
           >
             <div className="text-center space-y-2">
               <h3 className="text-3xl font-display text-primary" data-testid="text-four-pillars-title">
                 <BookOpen className="inline w-8 h-8 mr-2" />
-                사주팔자 (四柱八字)
+                만세력 (四柱八字)
               </h3>
               <p className="text-muted-foreground">
                 년주, 월주, 일주, 시주로 구성된 당신의 사주명식
@@ -270,449 +242,208 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Ten Gods (십성) Section */}
-        {profile.tenGods && profile.tenGods.length > 0 && (
-          <motion.section 
+        {/* ─── 2026 신년운세 리포트 ─────────────────────────────────────── */}
+        {report && (
+          <motion.section
+            id="section-annual-report"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.33 }}
+            transition={{ delay: 0.3 }}
             className="space-y-6"
           >
             <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-ten-gods-title">
-                <Star className="inline w-8 h-8 mr-2" />
-                십성 (十星)
+              <h3 className="text-3xl font-display text-primary" data-testid="text-annual-report-title">
+                <TrendingUp className="inline w-8 h-8 mr-2" />
+                2026년 신년 운세 리포트
               </h3>
               <p className="text-muted-foreground">
-                일간(日干)을 기준으로 본 각 천간의 관계
+                병오년(丙午年) · {profile.name}님의 사주명식을 바탕으로 분석한 2026년 전체 운세
               </p>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {profile.tenGods.slice(0, 3).map((god: any, idx: number) => (
-                <div key={idx} className="p-4 rounded-lg bg-card/80 border border-white/10">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg font-bold text-primary">{god.name}</span>
-                    <span className="text-sm text-muted-foreground">({god.korean})</span>
-                  </div>
-                  <p className="text-sm text-foreground/80">{god.description}</p>
-                </div>
-              ))}
-            </div>
-          </motion.section>
-        )}
 
-        {/* Clash and Harmony (충합) Section */}
-        {profile.clashHarmony && profile.clashHarmony.length > 0 && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.34 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-clash-harmony-title">
-                <Activity className="inline w-8 h-8 mr-2" />
-                충합 (沖合)
-              </h3>
-              <p className="text-muted-foreground">
-                지지(地支) 간의 충과 합 관계
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {profile.clashHarmony.map((item: any, idx: number) => (
-                <div key={idx} className={`p-4 rounded-lg border ${item.type === 'clash' ? 'bg-red-500/10 border-red-500/20' : 'bg-green-500/10 border-green-500/20'}`}>
-                  <div className="flex items-center gap-2 mb-2">
-                    {item.type === 'clash' ? (
-                      <AlertTriangle className="w-5 h-5 text-red-400" />
-                    ) : (
-                      <Heart className="w-5 h-5 text-green-400" />
-                    )}
-                    <span className={`font-bold ${item.type === 'clash' ? 'text-red-400' : 'text-green-400'}`}>
-                      {item.korean}
+            <div className="rounded-2xl bg-gradient-to-b from-card/90 to-card/70 border border-white/10 overflow-hidden">
+              {/* 올해 핵심 키워드 */}
+              <div className="p-6 border-b border-white/10 bg-gradient-to-r from-primary/10 to-amber-500/10">
+                <div className="text-sm text-primary mb-3 font-semibold tracking-wider">올해 핵심 키워드</div>
+                <div className="flex flex-wrap gap-2" data-testid="annual-report-keywords">
+                  {report.keywords.map((kw: string, i: number) => (
+                    <span key={i} className="px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary font-semibold text-sm">
+                      {kw}
                     </span>
-                  </div>
-                  <p className="text-sm text-foreground/80">{item.description}</p>
-                </div>
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Major Luck (대운) Section */}
-        {profile.majorLuck && profile.majorLuck.length > 0 && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.345 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-major-luck-title">
-                <TrendingUp className="inline w-8 h-8 mr-2" />
-                대운 (大運)
-              </h3>
-              <p className="text-muted-foreground">
-                10년 단위로 바뀌는 인생의 큰 흐름
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {profile.majorLuck.map((luck: any, idx: number) => {
-                const elementColors: Record<string, string> = {
-                  Wood: "text-green-400 border-green-500/30 bg-green-500/10",
-                  Fire: "text-red-400 border-red-500/30 bg-red-500/10",
-                  Earth: "text-yellow-400 border-yellow-500/30 bg-yellow-500/10",
-                  Metal: "text-gray-300 border-gray-500/30 bg-gray-500/10",
-                  Water: "text-blue-400 border-blue-500/30 bg-blue-500/10"
-                };
-                const colorClass = elementColors[luck.element] || "text-primary border-white/10 bg-card/80";
-                return (
-                  <div key={idx} className={`p-3 rounded-lg border ${colorClass}`}>
-                    <div className="text-xs text-muted-foreground mb-1">{luck.age}</div>
-                    <div className="text-lg font-bold">{luck.stem}{luck.branch}</div>
-                    <div className="text-xs mt-1">{luck.description}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.section>
-        )}
-
-        {/* Past Life Archetype Section */}
-        {profile.pastLife && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.348 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-past-life-title">
-                <Sparkles className="inline w-8 h-8 mr-2" />
-                전생 (前生)
-              </h3>
-              <p className="text-muted-foreground">
-                사주팔자로 읽어낸 당신의 전생 이야기
-              </p>
-            </div>
-            
-            <div className="p-6 rounded-xl bg-gradient-to-br from-purple-900/30 via-indigo-900/20 to-blue-900/30 border border-purple-500/20 space-y-6">
-              {/* Era and Title */}
-              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-purple-500/20 via-indigo-500/20 to-blue-500/20 border border-purple-500/30">
-                <div className="text-sm text-purple-400 mb-2">[ {profile.pastLife.era} ]</div>
-                <div className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400" data-testid="text-past-life-archetype">
-                  {profile.pastLife.title}
+                  ))}
                 </div>
               </div>
 
-              {/* Narrative */}
-              <div className="p-4 rounded-lg bg-white/5 border border-white/10">
-                <div className="text-sm text-indigo-400 mb-3 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4" /> 전생의 이야기
-                </div>
-                <p className="text-foreground/90 leading-relaxed text-base" data-testid="text-past-life-narrative">
-                  {profile.pastLife.narrative}
-                </p>
-              </div>
+              {/* 총론 */}
+              <div className="p-6 space-y-8">
+                <AnnualReportSection title="올해 운세 총론" icon={<Sparkles className="w-5 h-5" />}>
+                  <span data-testid="annual-report-overview">{report.overview}</span>
+                </AnnualReportSection>
 
-              {/* Occupation */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4" /> 전생의 직업
+                <SectionDivider />
+
+                {/* 상반기/하반기 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/20 space-y-2">
+                    <h4 className="text-lg font-semibold text-amber-400 flex items-center gap-2">
+                      <Sun className="w-4 h-4" /> 상반기 흐름 (1~6월)
+                    </h4>
+                    <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-first-half">
+                      {report.firstHalf}
+                    </p>
                   </div>
-                  <div className="font-bold text-amber-300 mb-1" data-testid="text-past-life-occupation">{profile.pastLife.occupation}</div>
-                  <p className="text-foreground/70 text-sm">{profile.pastLife.occupationDetail}</p>
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-indigo-500/10 to-blue-500/5 border border-indigo-500/20 space-y-2">
+                    <h4 className="text-lg font-semibold text-indigo-400 flex items-center gap-2">
+                      <Star className="w-4 h-4" /> 하반기 흐름 (7~12월)
+                    </h4>
+                    <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-second-half">
+                      {report.secondHalf}
+                    </p>
+                  </div>
                 </div>
 
-                {/* Relationships */}
-                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
-                    <Users className="w-4 h-4" /> 전생의 인연
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-past-life-relationships">{profile.pastLife.relationships}</p>
-                </div>
-              </div>
+                <SectionDivider />
 
-              {/* Karma Lesson */}
-              <div className="p-4 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20">
-                <div className="text-sm text-orange-400 mb-2 flex items-center gap-2">
-                  <Compass className="w-4 h-4" /> 업보의 가르침 (Karma)
+                {/* 분야별 운세 */}
+                <div className="space-y-2">
+                  <h4 className="text-xl font-semibold text-primary text-center mb-6">분야별 상세 운세</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="p-5 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-blue-400 font-semibold">
+                        <Briefcase className="w-4 h-4" /> 일 · 직업운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-career">
+                        {report.career}
+                      </p>
+                    </div>
+                    <div className="p-5 rounded-xl bg-yellow-500/10 border border-yellow-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-yellow-400 font-semibold">
+                        <Coins className="w-4 h-4" /> 재물운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-wealth">
+                        {report.wealth}
+                      </p>
+                    </div>
+                    <div className="p-5 rounded-xl bg-pink-500/10 border border-pink-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-pink-400 font-semibold">
+                        <Heart className="w-4 h-4" /> 연애 · 결혼운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-love">
+                        {report.love}
+                      </p>
+                    </div>
+                    <div className="p-5 rounded-xl bg-green-500/10 border border-green-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-green-400 font-semibold">
+                        <Users className="w-4 h-4" /> 인간관계운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-relationships">
+                        {report.relationships}
+                      </p>
+                    </div>
+                    <div className="p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-emerald-400 font-semibold">
+                        <Activity className="w-4 h-4" /> 건강운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-health">
+                        {report.health}
+                      </p>
+                    </div>
+                    <div className="p-5 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-2">
+                      <div className="flex items-center gap-2 text-purple-400 font-semibold">
+                        <Compass className="w-4 h-4" /> 이동 · 변화운
+                      </div>
+                      <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-travel">
+                        {report.travel}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-foreground/90 italic" data-testid="text-past-life-karma">
-                  "{profile.pastLife.karmaLesson}"
-                </p>
-              </div>
 
-              {/* Current Life Connection */}
-              <div className="p-4 rounded-lg bg-gradient-to-r from-cyan-500/10 to-teal-500/10 border border-cyan-500/20">
-                <div className="text-sm text-cyan-400 mb-2 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" /> 현생과의 연결
-                </div>
-                <p className="text-foreground/90" data-testid="text-past-life-connection">
-                  {profile.pastLife.currentLifeConnection}
-                </p>
-              </div>
-            </div>
-          </motion.section>
-        )}
+                <SectionDivider />
 
-        {/* Life Fortune Section */}
-        {profile.lifeFortune && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-life-fortune-title">
-                <TrendingUp className="inline w-8 h-8 mr-2" />
-                인생총운
-              </h3>
-              <p className="text-muted-foreground">
-                당신의 인생 전체 운세를 읽어드립니다
-              </p>
-            </div>
-            
-            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                  <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4" /> 직업/사업운
+                {/* 월별 흐름 */}
+                {report.monthly && (
+                  <div className="space-y-4">
+                    <h4 className="text-xl font-semibold text-primary text-center">월별 흐름 요약</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {visibleMonths.map((m: { month: string; fortune: string }, idx: number) => (
+                        <div key={idx} className="flex gap-3 p-3 rounded-lg bg-white/5 border border-white/8">
+                          <div className="shrink-0 w-12 text-center">
+                            <span className="text-xs font-bold text-primary leading-tight block">
+                              {m.month.split(" ")[0]}
+                            </span>
+                            <span className="text-xs text-muted-foreground leading-tight block">
+                              {m.month.split(" ")[1] || ""}
+                            </span>
+                          </div>
+                          <p className="text-sm text-foreground/80 leading-relaxed">{m.fortune}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {report.monthly.length > 4 && (
+                      <div className="text-center">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowAllMonths(!showAllMonths)}
+                          className="text-primary hover:text-primary/80 gap-1"
+                          data-testid="button-toggle-months"
+                        >
+                          {showAllMonths ? (
+                            <><ChevronUp className="w-4 h-4" /> 접기</>
+                          ) : (
+                            <><ChevronDown className="w-4 h-4" /> 전체 월별 보기 ({report.monthly.length - 4}개 더)</>
+                          )}
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-foreground/80" data-testid="text-life-career">{profile.lifeFortune.career}</p>
-                </div>
-                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                  <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
-                    <Coins className="w-4 h-4" /> 재물운
+                )}
+
+                <SectionDivider />
+
+                {/* 조심 / 행운 기간 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="p-5 rounded-xl bg-red-500/10 border border-red-500/20 space-y-2">
+                    <div className="flex items-center gap-2 text-red-400 font-semibold">
+                      ⚠ 조심해야 할 시기
+                    </div>
+                    <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-caution">
+                      {report.cautiousPeriod}
+                    </p>
                   </div>
-                  <p className="text-foreground/80" data-testid="text-life-wealth">{profile.lifeFortune.wealth}</p>
-                </div>
-                <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                  <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
-                    <Activity className="w-4 h-4" /> 건강운
+                  <div className="p-5 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+                    <div className="flex items-center gap-2 text-amber-400 font-semibold">
+                      ✨ 잘 풀리는 시기
+                    </div>
+                    <p className="text-foreground/85 leading-relaxed text-sm" data-testid="annual-report-lucky-period">
+                      {report.luckyPeriod}
+                    </p>
                   </div>
-                  <p className="text-foreground/80" data-testid="text-life-health">{profile.lifeFortune.health}</p>
                 </div>
-                <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                  <div className="text-sm text-purple-400 mb-2 flex items-center gap-2">
-                    <Users className="w-4 h-4" /> 대인관계
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-life-relationships">{profile.lifeFortune.relationships}</p>
+
+                <SectionDivider />
+
+                {/* 행동 조언 */}
+                <AnnualReportSection title="올해를 잘 보내는 행동 조언" icon={<Sparkles className="w-5 h-5" />}>
+                  <span data-testid="annual-report-action-advice">{report.actionAdvice}</span>
+                </AnnualReportSection>
+
+                <SectionDivider />
+
+                {/* 한 줄 총정리 */}
+                <div className="p-5 rounded-xl bg-gradient-to-r from-primary/20 via-amber-500/10 to-primary/20 border border-primary/30 text-center space-y-2">
+                  <div className="text-sm text-primary font-semibold tracking-wider">올해의 한 줄 요약</div>
+                  <p className="text-lg font-bold text-foreground leading-relaxed" data-testid="annual-report-summary">
+                    "{report.summary}"
+                  </p>
                 </div>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-white/10">
-                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-                  <Calendar className="w-4 h-4" /> 행운의 시기
-                </div>
-                <p className="text-foreground/90 font-medium" data-testid="text-lucky-years">{profile.lifeFortune.luckyYears}</p>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-white/10">
-                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-                  <Compass className="w-4 h-4" /> 인생 조언
-                </div>
-                <p className="text-foreground/90" data-testid="text-life-advice">{profile.lifeFortune.advice}</p>
               </div>
             </div>
           </motion.section>
         )}
 
-        {/* Marriage Fortune Section */}
-        {profile.marriageFortune && (
-          <motion.section 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-marriage-fortune-title">
-                <Heart className="inline w-8 h-8 mr-2" />
-                결혼수
-              </h3>
-              <p className="text-muted-foreground">
-                당신의 결혼 운세와 배우자 인연을 읽어드립니다
-              </p>
-            </div>
-            
-            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
-              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-pink-500/20 to-rose-500/20 border border-pink-500/20">
-                <div className="text-sm text-muted-foreground mb-2">결혼 운세 점수</div>
-                <div className="text-4xl font-bold text-pink-400" data-testid="text-marriage-score">
-                  {profile.marriageFortune.marriageScore}점
-                </div>
-                <div className="mt-3 w-full h-3 bg-white/10 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-pink-500 to-rose-500 transition-all duration-1000"
-                    style={{ width: `${profile.marriageFortune.marriageScore}%` }}
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> 결혼 시기
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-marriage-timing">{profile.marriageFortune.timing}</p>
-                </div>
-                <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                  <div className="text-sm text-rose-400 mb-2 flex items-center gap-2">
-                    <Heart className="w-4 h-4" /> 배우자 인연
-                  </div>
-                  <p className="text-foreground/80" data-testid="text-marriage-spouse">{profile.marriageFortune.spouse}</p>
-                </div>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                <div className="text-sm text-purple-400 mb-2 flex items-center gap-2">
-                  <Users className="w-4 h-4" /> 부부 궁합
-                </div>
-                <p className="text-foreground/80" data-testid="text-marriage-compatibility">{profile.marriageFortune.compatibility}</p>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
-                <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
-                  <Calendar className="w-4 h-4" /> 결혼 운이 좋은 해
-                </div>
-                <p className="text-foreground/90 font-medium" data-testid="text-lucky-marriage-years">{profile.marriageFortune.luckyMarriageYearsText}</p>
-              </div>
-              
-              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/5 to-accent/5 border border-white/10">
-                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-                  <Compass className="w-4 h-4" /> 결혼 조언
-                </div>
-                <p className="text-foreground/90" data-testid="text-marriage-advice">{profile.marriageFortune.advice}</p>
-              </div>
-            </div>
-          </motion.section>
-        )}
-
-        {/* 2026 Tojong Bigyeol Section */}
-        {profile.tojongBigyeol2026 && (
-          <motion.section 
-            id="section-2026"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45 }}
-            className="space-y-6"
-          >
-            <div className="text-center space-y-2">
-              <h3 className="text-3xl font-display text-primary" data-testid="text-tojong-title">
-                <BookOpen className="inline w-8 h-8 mr-2" />
-                2026년 토종비결
-              </h3>
-              <p className="text-muted-foreground">
-                병오년(丙午年) 말띠 해 | 2026년 나이: {profile.tojongBigyeol2026.koreanAge2026}세
-              </p>
-            </div>
-            
-            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
-              {/* Year Overview */}
-              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 border border-orange-500/20">
-                <div className="text-sm text-orange-400 mb-2 flex items-center gap-2 justify-center">
-                  <Sun className="w-4 h-4" /> 2026년 총운
-                </div>
-                <p className="text-foreground/90 leading-relaxed" data-testid="text-tojong-overview">
-                  {profile.tojongBigyeol2026.yearOverview}
-                </p>
-              </div>
-
-              {/* Seasonal Fortunes */}
-              <div className="space-y-3">
-                <h4 className="text-lg font-medium text-primary text-center">계절별 운세</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                    <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
-                      <Leaf className="w-4 h-4" /> 봄 (1~3월)
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-spring">{profile.tojongBigyeol2026.seasons.spring}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
-                    <div className="text-sm text-red-400 mb-2 flex items-center gap-2">
-                      <Sun className="w-4 h-4" /> 여름 (4~6월)
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-summer">{profile.tojongBigyeol2026.seasons.summer}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                    <div className="text-sm text-amber-400 mb-2 flex items-center gap-2">
-                      <Wind className="w-4 h-4" /> 가을 (7~9월)
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-autumn">{profile.tojongBigyeol2026.seasons.autumn}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
-                      <Snowflake className="w-4 h-4" /> 겨울 (10~12월)
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-winter">{profile.tojongBigyeol2026.seasons.winter}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Category Fortunes */}
-              <div className="space-y-3">
-                <h4 className="text-lg font-medium text-primary text-center">분야별 운세</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                    <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
-                      <Coins className="w-4 h-4" /> 재물운
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-wealth">{profile.tojongBigyeol2026.categories.wealth}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
-                      <Briefcase className="w-4 h-4" /> 직업/사업운
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-career">{profile.tojongBigyeol2026.categories.career}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                    <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
-                      <Activity className="w-4 h-4" /> 건강운
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-health">{profile.tojongBigyeol2026.categories.health}</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                    <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
-                      <Heart className="w-4 h-4" /> 연애운
-                    </div>
-                    <p className="text-foreground/80 text-sm" data-testid="text-tojong-love">{profile.tojongBigyeol2026.categories.love}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Caution and Lucky Months */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
-                  <div className="text-sm text-red-400 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" /> 주의사항
-                  </div>
-                  <p className="text-foreground/80 text-sm" data-testid="text-tojong-caution">{profile.tojongBigyeol2026.caution}</p>
-                </div>
-                <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                  <div className="text-sm text-purple-400 mb-2 flex items-center gap-2">
-                    <Star className="w-4 h-4" /> 행운의 달
-                  </div>
-                  <p className="text-foreground/80 text-sm" data-testid="text-tojong-lucky-months">{profile.tojongBigyeol2026.luckyMonths}</p>
-                </div>
-              </div>
-
-              {/* Year Advice */}
-              <div className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-white/10">
-                <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-                  <Compass className="w-4 h-4" /> 2026년 조언
-                </div>
-                <p className="text-foreground/90 font-medium" data-testid="text-tojong-advice">{profile.tojongBigyeol2026.advice}</p>
-              </div>
-            </div>
-          </motion.section>
-        )}
-
-        {/* Daily Fortune Section */}
+        {/* ─── 오늘의 운세 ────────────────────────────────────────────────── */}
         {profile.dailyFortune && (
           <motion.section 
             id="section-daily"
@@ -781,16 +512,14 @@ export default function Result() {
                 </div>
               </div>
               
-              {/* Lotto 645 Recommendation */}
+              {/* Lotto 645 */}
               {profile.lottoNumbers && (
                 <div className="pt-4 border-t border-white/10">
                   <div className="text-center mb-4">
                     <div className="text-sm text-muted-foreground mb-2 flex items-center gap-2 justify-center">
                       <Ticket className="w-4 h-4" /> 오늘의 행운의 로또 645 추천 번호
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      행운의 숫자가 포함되었습니다
-                    </p>
+                    <p className="text-xs text-muted-foreground">행운의 숫자가 포함되었습니다</p>
                   </div>
                   <div className="flex justify-center gap-2 flex-wrap" data-testid="lotto-numbers">
                     {profile.lottoNumbers.map((num: number, idx: number) => {
@@ -817,7 +546,7 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Zodiac Animal Fortune Section (띠별운세) */}
+        {/* ─── 띠별운세 ───────────────────────────────────────────────────── */}
         {profile.zodiacAnimalFortune && (
           <motion.section
             id="section-zodiac-animal"
@@ -893,7 +622,7 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Star Sign Fortune Section (별자리운세) */}
+        {/* ─── 별자리운세 ─────────────────────────────────────────────────── */}
         {profile.starSignFortune && (
           <motion.section
             id="section-star-sign"
@@ -957,7 +686,7 @@ export default function Result() {
           </motion.section>
         )}
 
-        {/* Coupang Circulator Banner */}
+        {/* ─── 쿠팡 배너 1 ────────────────────────────────────────────────── */}
         <a 
           href="https://link.coupang.com/a/eplt9s" 
           target="_blank" 
@@ -972,8 +701,8 @@ export default function Result() {
           />
         </a>
 
-        {/* Matches Section */}
-        <section className="space-y-8">
+        {/* ─── 궁합 ──────────────────────────────────────────────────────── */}
+        <section id="section-matches" className="space-y-8">
           <div className="text-center space-y-2">
             <h3 className="text-3xl font-display text-primary">운명의 짝</h3>
             <p className="text-muted-foreground">
@@ -990,7 +719,7 @@ export default function Result() {
           )}
         </section>
 
-        {/* Share Section */}
+        {/* ─── 공유 ──────────────────────────────────────────────────────── */}
         <motion.section 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1083,7 +812,7 @@ export default function Result() {
           </div>
         </motion.section>
 
-        {/* Coupang Christmas Banner */}
+        {/* ─── 쿠팡 배너 2 ────────────────────────────────────────────────── */}
         <motion.section 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -1107,12 +836,20 @@ export default function Result() {
 
       </div>
 
-      {/* Sticky Bottom Fortune Navigation */}
+      {/* ─── 스티키 하단 네비게이션 ─────────────────────────────────────── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-white/10 shadow-lg">
         <div className="max-w-6xl mx-auto px-2 py-2 flex items-center justify-around gap-1">
           <button
-            onClick={() => scrollToSection("section-daily")}
+            onClick={() => scrollToSection("section-annual-report")}
             className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-primary/10 transition-colors text-xs text-muted-foreground hover:text-primary"
+            data-testid="nav-annual-report"
+          >
+            <TrendingUp className="w-5 h-5" />
+            <span>신년리포트</span>
+          </button>
+          <button
+            onClick={() => scrollToSection("section-daily")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-amber-500/10 transition-colors text-xs text-muted-foreground hover:text-amber-400"
             data-testid="nav-daily-fortune"
           >
             <Sun className="w-5 h-5" />
@@ -1135,12 +872,12 @@ export default function Result() {
             <span>별자리운세</span>
           </button>
           <button
-            onClick={() => scrollToSection("section-2026")}
-            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-orange-500/10 transition-colors text-xs text-muted-foreground hover:text-orange-400"
-            data-testid="nav-2026"
+            onClick={() => scrollToSection("section-matches")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-pink-500/10 transition-colors text-xs text-muted-foreground hover:text-pink-400"
+            data-testid="nav-matches"
           >
-            <Calendar className="w-5 h-5" />
-            <span>올해운세</span>
+            <Heart className="w-5 h-5" />
+            <span>궁합</span>
           </button>
           <button
             onClick={() => window.location.href = "/"}

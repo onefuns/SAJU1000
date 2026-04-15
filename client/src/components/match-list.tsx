@@ -91,7 +91,7 @@ function MatchCard({ match, index, onSelect }: { match: MatchProfile; index: num
         <CardHeader className="pb-3">
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle className="text-xl font-display text-primary-foreground flex items-center gap-2">
+              <CardTitle className="text-xl font-display text-white flex items-center gap-2">
                 <span data-testid={`text-match-name-${match.id}`}>{match.name}</span> <span className="text-muted-foreground text-sm font-sans" data-testid={`text-match-age-${match.id}`}>({match.age}세)</span>
               </CardTitle>
               <CardDescription className="flex items-center gap-2 mt-1">
@@ -427,7 +427,7 @@ export function MatchList({ matches }: MatchListProps) {
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <CardTitle className="text-xl font-display text-primary-foreground flex items-center gap-2">
+                    <CardTitle className="text-xl font-display text-white flex items-center gap-2">
                       <span data-testid={`text-match-name-${match.id}`}>{match.name}</span> <span className="text-muted-foreground text-sm font-sans" data-testid={`text-match-age-${match.id}`}>({match.age}세)</span>
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 mt-1">
