@@ -8,6 +8,11 @@ import { useState } from "react";
 import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
 import { motion } from "framer-motion";
 
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 export default function Result() {
   const [, params] = useRoute("/result/:id");
   const profileId = params?.id;
@@ -591,6 +596,7 @@ export default function Result() {
         {/* 2026 Tojong Bigyeol Section */}
         {profile.tojongBigyeol2026 && (
           <motion.section 
+            id="section-2026"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45 }}
@@ -709,6 +715,7 @@ export default function Result() {
         {/* Daily Fortune Section */}
         {profile.dailyFortune && (
           <motion.section 
+            id="section-daily"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
@@ -806,6 +813,146 @@ export default function Result() {
                   </div>
                 </div>
               )}
+            </div>
+          </motion.section>
+        )}
+
+        {/* Zodiac Animal Fortune Section (띠별운세) */}
+        {profile.zodiacAnimalFortune && (
+          <motion.section
+            id="section-zodiac-animal"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-zodiac-animal-title">
+                오늘의 띠별운세
+              </h3>
+              <p className="text-muted-foreground">
+                {profile.zodiacAnimalFortune.korean} · {new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
+              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/20">
+                <div className="text-4xl mb-2">
+                  {profile.zodiacAnimalFortune.zodiac === "rat" ? "🐭" :
+                   profile.zodiacAnimalFortune.zodiac === "ox" ? "🐮" :
+                   profile.zodiacAnimalFortune.zodiac === "tiger" ? "🐯" :
+                   profile.zodiacAnimalFortune.zodiac === "rabbit" ? "🐰" :
+                   profile.zodiacAnimalFortune.zodiac === "dragon" ? "🐲" :
+                   profile.zodiacAnimalFortune.zodiac === "snake" ? "🐍" :
+                   profile.zodiacAnimalFortune.zodiac === "horse" ? "🐴" :
+                   profile.zodiacAnimalFortune.zodiac === "sheep" ? "🐑" :
+                   profile.zodiacAnimalFortune.zodiac === "monkey" ? "🐒" :
+                   profile.zodiacAnimalFortune.zodiac === "rooster" ? "🐓" :
+                   profile.zodiacAnimalFortune.zodiac === "dog" ? "🐕" : "🐷"}
+                </div>
+                <p className="text-foreground/90 leading-relaxed" data-testid="text-zodiac-animal-overall">
+                  {profile.zodiacAnimalFortune.overall}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
+                    <Heart className="w-4 h-4" /> 연애운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-zodiac-animal-love">{profile.zodiacAnimalFortune.love}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
+                    <Briefcase className="w-4 h-4" /> 직장운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-zodiac-animal-career">{profile.zodiacAnimalFortune.career}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                  <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
+                    <Activity className="w-4 h-4" /> 건강운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-zodiac-animal-health">{profile.zodiacAnimalFortune.health}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                  <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
+                    <Coins className="w-4 h-4" /> 재물운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-zodiac-animal-wealth">{profile.zodiacAnimalFortune.wealth}</p>
+                </div>
+              </div>
+              <div className="flex justify-center gap-8 pt-4 border-t border-white/10">
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1">행운의 숫자</div>
+                  <div className="text-3xl font-bold text-primary">{profile.zodiacAnimalFortune.luckyNumber}</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1">행운의 색상</div>
+                  <div className="text-xl font-bold text-amber-400">{profile.zodiacAnimalFortune.luckyColor}</div>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* Star Sign Fortune Section (별자리운세) */}
+        {profile.starSignFortune && (
+          <motion.section
+            id="section-star-sign"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="space-y-6"
+          >
+            <div className="text-center space-y-2">
+              <h3 className="text-3xl font-display text-primary" data-testid="text-star-sign-title">
+                오늘의 별자리운세
+              </h3>
+              <p className="text-muted-foreground">
+                {profile.starSignFortune.symbol} {profile.starSignFortune.korean} ({profile.starSignFortune.dateRange}) · {new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            </div>
+            <div className="p-6 rounded-xl bg-card/80 border border-white/10 space-y-6">
+              <div className="text-center p-4 rounded-lg bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-500/20">
+                <div className="text-5xl mb-2">{profile.starSignFortune.symbol}</div>
+                <p className="text-foreground/90 leading-relaxed" data-testid="text-star-sign-overall">
+                  {profile.starSignFortune.overall}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                  <div className="text-sm text-pink-400 mb-2 flex items-center gap-2">
+                    <Heart className="w-4 h-4" /> 연애운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-star-sign-love">{profile.starSignFortune.love}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <div className="text-sm text-blue-400 mb-2 flex items-center gap-2">
+                    <Briefcase className="w-4 h-4" /> 직장운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-star-sign-career">{profile.starSignFortune.career}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                  <div className="text-sm text-green-400 mb-2 flex items-center gap-2">
+                    <Activity className="w-4 h-4" /> 건강운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-star-sign-health">{profile.starSignFortune.health}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                  <div className="text-sm text-yellow-400 mb-2 flex items-center gap-2">
+                    <Coins className="w-4 h-4" /> 재물운
+                  </div>
+                  <p className="text-foreground/80" data-testid="text-star-sign-wealth">{profile.starSignFortune.wealth}</p>
+                </div>
+              </div>
+              <div className="flex justify-center gap-8 pt-4 border-t border-white/10">
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1">행운의 숫자</div>
+                  <div className="text-3xl font-bold text-primary">{profile.starSignFortune.luckyNumber}</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-muted-foreground mb-1">행운의 색상</div>
+                  <div className="text-xl font-bold text-indigo-400">{profile.starSignFortune.luckyColor}</div>
+                </div>
+              </div>
             </div>
           </motion.section>
         )}
@@ -958,6 +1105,52 @@ export default function Result() {
           </a>
         </motion.section>
 
+      </div>
+
+      {/* Sticky Bottom Fortune Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-white/10 shadow-lg">
+        <div className="max-w-6xl mx-auto px-2 py-2 flex items-center justify-around gap-1">
+          <button
+            onClick={() => scrollToSection("section-daily")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-primary/10 transition-colors text-xs text-muted-foreground hover:text-primary"
+            data-testid="nav-daily-fortune"
+          >
+            <Sun className="w-5 h-5" />
+            <span>오늘운세</span>
+          </button>
+          <button
+            onClick={() => scrollToSection("section-zodiac-animal")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-amber-500/10 transition-colors text-xs text-muted-foreground hover:text-amber-400"
+            data-testid="nav-zodiac-animal"
+          >
+            <span className="text-lg leading-none">🐉</span>
+            <span>띠별운세</span>
+          </button>
+          <button
+            onClick={() => scrollToSection("section-star-sign")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-indigo-500/10 transition-colors text-xs text-muted-foreground hover:text-indigo-400"
+            data-testid="nav-star-sign"
+          >
+            <Star className="w-5 h-5" />
+            <span>별자리운세</span>
+          </button>
+          <button
+            onClick={() => scrollToSection("section-2026")}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-orange-500/10 transition-colors text-xs text-muted-foreground hover:text-orange-400"
+            data-testid="nav-2026"
+          >
+            <Calendar className="w-5 h-5" />
+            <span>올해운세</span>
+          </button>
+          <button
+            onClick={() => window.location.href = "/"}
+            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg hover:bg-pink-500/10 transition-colors text-xs text-muted-foreground hover:text-pink-400"
+            data-testid="nav-new-saju"
+          >
+            <UserPlus className="w-5 h-5" />
+            <span>사주보기</span>
+          </button>
+        </div>
       </div>
     </div>
   );

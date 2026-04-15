@@ -200,7 +200,7 @@ export function SajuForm() {
                       <SelectValue placeholder="시간 선택" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent>
+                  <SelectContent className="max-h-[60vh] overflow-y-auto" position="popper">
                     <SelectItem value="unknown">모름</SelectItem>
                     <SelectItem value="rat">자시 (23:30~01:29)</SelectItem>
                     <SelectItem value="ox">축시 (01:30~03:29)</SelectItem>
