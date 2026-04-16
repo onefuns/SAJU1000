@@ -1,5 +1,5 @@
 import { SajuForm } from "@/components/saju-form";
-import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
+import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.webp";
 
 export default function Home() {
   return (

@@ -5,7 +5,7 @@ import { MatchList } from "@/components/match-list";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Compass, Sparkles, Loader2, Calendar, Copy, Share2, Check, Heart, Briefcase, Activity, Coins, Star, Clock, Ticket, UserPlus, TrendingUp, Users, BookOpen, Sun, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
-import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.png";
+import generatedImage from "@assets/generated_images/mystical_dark_oriental_background_with_constellation_patterns.webp";
 import { motion } from "framer-motion";
 
 function scrollToSection(id: string) {
