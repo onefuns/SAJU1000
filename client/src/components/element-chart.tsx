@@ -47,11 +47,15 @@ export function ElementChart({ data }: ElementChartProps) {
         <CardTitle className="text-primary font-display">오행 분석 (Five Elements)</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="h-[250px] w-full">
+        <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
+            <RadarChart cx="50%" cy="50%" outerRadius="60%" data={chartData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
               <PolarGrid stroke="rgba(255,255,255,0.2)" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: '#dbeafe', fontSize: 12 }} />
+              <PolarAngleAxis
+                dataKey="subject"
+                tick={{ fill: '#dbeafe', fontSize: 11 }}
+                tickSize={8}
+              />
               <Radar
                 name="My Elements"
                 dataKey="A"
