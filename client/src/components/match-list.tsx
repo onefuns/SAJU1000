@@ -115,10 +115,10 @@ function MatchCard({ match, index, onSelect }: { match: MatchProfile; index: num
             {match.description}
           </p>
           <div className="mt-4 flex gap-2">
-            <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary-foreground/80">
+            <Badge variant="outline" className="border-primary/40 bg-primary/15 text-primary font-medium">
               {elementLabels[match.mainElement] || match.mainElement}
             </Badge>
-            <Badge variant="outline" className="border-white/10 text-muted-foreground">
+            <Badge variant="outline" className="border-white/20 text-foreground/80">
               {genderLabels[match.gender] || match.gender}
             </Badge>
           </div>
@@ -449,11 +449,11 @@ export function MatchList({ matches }: MatchListProps) {
                   {match.description}
                 </p>
                 <div className="mt-4 flex gap-2">
-                  <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary-foreground/80">
-                    Main: {match.mainElement}
+                  <Badge variant="outline" className="border-primary/40 bg-primary/15 text-primary font-medium">
+                    {elementLabels[match.mainElement] || match.mainElement}
                   </Badge>
-                  <Badge variant="outline" className="border-white/10 text-muted-foreground">
-                    Highly Recommended
+                  <Badge variant="outline" className="border-white/20 text-foreground/80">
+                    {genderLabels[match.gender] || match.gender}
                   </Badge>
                 </div>
               </CardContent>
