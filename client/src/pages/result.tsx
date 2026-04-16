@@ -780,7 +780,7 @@ export default function Result() {
                   <span>사주천 오픈채팅방</span>
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
-                  카카오 오픈채팅에서 함께 이야기해요
+                  카카오 오픈채팅에서 함께 이야기해요 · 참여코드: <span className="text-yellow-300 font-medium">saju1000</span>
                 </p>
               </div>
               <div className="pt-4 mt-4 text-center">
