@@ -769,7 +769,7 @@ export default function Result() {
               </div>
               <div>
                 <Button
-                  onClick={() => window.open("https://open.kakao.com/o/gze86Dqi", "_blank")}
+                  onClick={() => window.open("https://open.kakao.com/o/gZugdEqi", "_blank")}
                   variant="outline"
                   className="gap-2 border-yellow-400/50 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20"
                   data-testid="button-kakao-openchat"
