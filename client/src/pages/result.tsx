@@ -767,6 +767,22 @@ export default function Result() {
                   나의 사주와 운세를 알아보세요
                 </p>
               </div>
+              <div>
+                <Button
+                  onClick={() => window.open("https://open.kakao.com/o/gze86Dqi", "_blank")}
+                  variant="outline"
+                  className="gap-2 border-yellow-400/50 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20"
+                  data-testid="button-kakao-openchat"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3C6.477 3 2 6.477 2 10.5c0 2.611 1.567 4.908 3.938 6.32-.17.618-.638 2.27-.731 2.621-.112.418.154.412.324.3.133-.09 2.11-1.43 2.966-2.01.484.068.98.104 1.503.104 5.523 0 10-3.477 10-7.5S17.523 3 12 3z"/>
+                  </svg>
+                  <span>사주천 오픈채팅방</span>
+                </Button>
+                <p className="text-xs text-muted-foreground mt-2">
+                  카카오 오픈채팅에서 함께 이야기해요
+                </p>
+              </div>
               <div className="pt-4 mt-4 text-center">
                 <p className="text-xs text-muted-foreground mb-2">협찬</p>
                 <div className="flex justify-center gap-4">
@@ -791,7 +807,7 @@ export default function Result() {
                 </div>
               </div>
               <div className="pt-6 border-t border-white/10 mt-6 text-center text-xs text-muted-foreground space-y-2">
-                <p>사주천은 정식 서비스가 아닙니다. 재미로 만들어진 MVP모델이라 친구들과 편하게 즐기세요</p>
+                <p>사주천은 무료 사주 서비스 입니다. 친구들과 편하게 즐기세요.</p>
                 <p>Developer: HAINNO<br />E-mail: onios888@gmail.com</p>
               </div>
             </div>
