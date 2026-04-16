@@ -767,20 +767,6 @@ export default function Result() {
                   나의 사주와 운세를 알아보세요
                 </p>
               </div>
-              <div>
-                <Button 
-                  onClick={() => window.open("http://mysoop.net", "_blank")}
-                  variant="outline"
-                  className="gap-2 border-pink-500/30 text-pink-400 hover:bg-pink-500/10"
-                  data-testid="button-anonymous-chat"
-                >
-                  <Heart className="w-4 h-4" />
-                  <span>사주천 익명채팅</span>
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2">
-                  익명으로 대화를 나눠보세요
-                </p>
-              </div>
               <div className="pt-4 mt-4 text-center">
                 <p className="text-xs text-muted-foreground mb-2">협찬</p>
                 <div className="flex justify-center gap-4">
