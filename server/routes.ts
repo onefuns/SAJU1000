@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProfileSchema } from "@shared/schema";
+import { insertProfileSchema } from "../shared/schema.js";
 import { calculateSaju, calculateCompatibility, calculateZodiac, getPersonalityInterpretation, getDailyFortune, getLottoNumbers, getLifeFortune, getMarriageFortune, get2026TojongBigyeol, getCompatibilityReasons, getPastLifeArchetype, getZodiacAnimalFortune, getStarSignFortune, generate2026AnnualReport, ElementType, ElementDistribution, ZodiacAnimal } from "./saju-calculator";
 import { z } from "zod";
 

@@ -1,4 +1,4 @@
-import { type Profile, type InsertProfile, profiles } from "@shared/schema";
+import { type Profile, type InsertProfile, profiles } from "../shared/schema.js";
 import { db } from "./db";
 import { eq, ne, desc, and } from "drizzle-orm";
 
