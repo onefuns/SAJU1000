@@ -12,11 +12,14 @@ if (!process.env.DATABASE_URL) {
 
 console.log("Connecting to database...");
 
+const isSupabase = process.env.DATABASE_URL?.includes("supabase.co");
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
   max: 10,
+  ssl: isSupabase ? { rejectUnauthorized: false } : undefined,
 });
 
 pool.on('error', (err) => {
