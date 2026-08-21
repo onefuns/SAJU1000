@@ -15,9 +15,18 @@ app.use(
 app.use(express.urlencoded({ extended: false }));
 
 const httpServer = createServer(app);
-const initPromise = registerRoutes(httpServer, app);
+const initPromise = registerRoutes(httpServer, app).catch((err) => {
+  console.error("Failed to initialize routes:", err);
+  throw err;
+});
 
 export default async function handler(req: Request, res: Response) {
-  await initPromise;
+  try {
+    await initPromise;
+  } catch (err: any) {
+    console.error("Init error in handler:", err);
+    res.status(500).json({ error: "Server init failed", detail: err?.message });
+    return;
+  }
   app(req, res);
 }
