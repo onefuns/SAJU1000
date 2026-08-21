@@ -98,7 +98,8 @@ export async function registerRoutes(
         res.status(400).json({ error: error.errors });
       } else {
         console.error("Error creating/updating profile:", error);
-        res.status(500).json({ error: "Failed to create/update profile" });
+        const detail = error instanceof Error ? error.message : String(error);
+        res.status(500).json({ error: "Failed to create/update profile", detail });
       }
     }
   });
