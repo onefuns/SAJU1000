@@ -138,3 +138,17 @@ The `profiles` table stores:
 - `DATABASE_URL` environment variable required for PostgreSQL connection
 - `NODE_ENV` for development/production switching
 - `REPL_ID` for Replit-specific feature detection
+- `GITHUB_TOKEN` — GitHub Personal Access Token (repo scope) stored as a Replit Secret
+
+### Git / GitHub Push 설정
+
+코드 변경 후 GitHub에 푸시하면 Vercel이 자동으로 재배포합니다.
+
+**자격증명 방식**: `git-credential-helper.sh` 스크립트가 `GITHUB_TOKEN` 시크릿을 읽어 `https://github.com` 에만 제공합니다 (다른 호스트로의 토큰 유출 방지).
+
+**최초 설정 또는 새 환경 클론 시** 아래 명령어를 한 번 실행하세요:
+```bash
+git config credential.https://github.com.helper /home/runner/workspace/git-credential-helper.sh
+```
+
+이후 `git push origin main` 으로 바로 푸시가 가능합니다.
