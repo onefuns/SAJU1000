@@ -5,21 +5,20 @@ import * as schema from "../shared/schema.js";
 const { Pool } = pg;
 
 if (!process.env.DATABASE_URL) {
-  console.error("ERROR: DATABASE_URL environment variable is not set");
-  console.error("Please configure DATABASE_URL in your deployment settings");
-  throw new Error("DATABASE_URL environment variable is not set");
+  console.error("FATAL: DATABASE_URL is not set — check Vercel environment variables");
 }
 
-console.log("Connecting to database...");
+const DATABASE_URL = process.env.DATABASE_URL ?? "";
 
-// Enable SSL for production (Supabase) — use NODE_ENV instead of URL detection
-// because both supabase.co and pooler.supabase.com URLs need SSL
+console.log("Connecting to database...", DATABASE_URL ? "URL found" : "URL MISSING");
+
+// Enable SSL for production (Supabase)
 const ssl = process.env.NODE_ENV === "production"
   ? { rejectUnauthorized: false }
   : undefined;
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: DATABASE_URL || undefined,
   connectionTimeoutMillis: 10000,
   idleTimeoutMillis: 30000,
   max: 5,

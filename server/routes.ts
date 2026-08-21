@@ -50,7 +50,14 @@ export async function registerRoutes(
   
   // Health check endpoint for deployment
   app.get("/api/health", (_req, res) => {
-    res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+    res.status(200).json({
+      status: "ok",
+      timestamp: new Date().toISOString(),
+      env: {
+        DATABASE_URL: process.env.DATABASE_URL ? "set" : "MISSING",
+        NODE_ENV: process.env.NODE_ENV ?? "not set",
+      },
+    });
   });
 
   // Create or update a profile with saju analysis (atomic upsert)
