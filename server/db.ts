@@ -12,14 +12,18 @@ if (!process.env.DATABASE_URL) {
 
 console.log("Connecting to database...");
 
-const isSupabase = process.env.DATABASE_URL?.includes("supabase");
+// Enable SSL for production (Supabase) — use NODE_ENV instead of URL detection
+// because both supabase.co and pooler.supabase.com URLs need SSL
+const ssl = process.env.NODE_ENV === "production"
+  ? { rejectUnauthorized: false }
+  : undefined;
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
   idleTimeoutMillis: 30000,
-  max: 10,
-  ssl: isSupabase ? { rejectUnauthorized: false } : undefined,
+  max: 5,
+  ssl,
 });
 
 pool.on('error', (err) => {
