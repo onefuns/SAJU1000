@@ -1,5 +1,5 @@
 import { type Profile, type InsertProfile, profiles } from "../shared/schema.js";
-import { db } from "./db";
+import { db } from "./db.js";
 import { eq, ne, desc, and } from "drizzle-orm";
 
 export type ProfileData = InsertProfile & {
