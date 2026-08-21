@@ -12,7 +12,7 @@ if (!process.env.DATABASE_URL) {
 
 console.log("Connecting to database...");
 
-const isSupabase = process.env.DATABASE_URL?.includes("supabase.co");
+const isSupabase = process.env.DATABASE_URL?.includes("supabase");
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
